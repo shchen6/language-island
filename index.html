@@ -52,9 +52,9 @@ function go(p){page=p;render()}
 function all(){return lang==='ja'?bank:lang==='ko'?koBank:yueBank}
 function speak(t,slow=false){if(!('speechSynthesis'in window)){alert('此浏览器不支持语音朗读');return}
  speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=slow?.72:.88;
- let voices=speechSynthesis.getVoices();let prefs=lang==='ja'?['ja-JP','ja']:lang==='ko'?['ko-KR','ko']:['yue-HK','zh-HK','zh-TW'];
+ let voices=speechSynthesis.getVoices();let prefs=lang==='ja'?['ja-JP','ja']:lang==='ko'?['ko-KR','ko']:['yue-HK','zh-HK'];
  let v=voices.find(x=>prefs.some(p=>x.lang.toLowerCase()===p.toLowerCase()))||voices.find(x=>prefs.some(p=>x.lang.toLowerCase().startsWith(p.toLowerCase())));
- if(v){u.voice=v;u.lang=v.lang}else{u.lang=lang==='ja'?'ja-JP':lang==='ko'?'ko-KR':'zh-HK'}
+ if(v){u.voice=v;u.lang=v.lang}else{u.lang=lang==='ja'?'ja-JP':lang==='ko'?'ko-KR':'zh-HK';if(lang==='yue'){alert('当前设备没有检测到香港粤语语音。请在系统语音设置中安装/启用粤语语音；不会用普通话冒充粤语。');return}}
  speechSynthesis.speak(u)}
 function progress(){let p=profile(),n=all().filter(x=>p.seen[x.jp]).length;return [n,all().length]}
 function due(){let p=profile(),now=Date.now();return all().filter(x=>p.review[x.jp]&&p.review[x.jp]<=now)}
