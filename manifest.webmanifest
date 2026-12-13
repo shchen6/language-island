@@ -1,0 +1,10 @@
+{
+  "name": "语言小岛",
+  "short_name": "语言小岛",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f0",
+  "theme_color": "#174c3d",
+  "lang": "zh-CN",
+  "description": "日语主修，韩语与粤语辅助的个人语言学习工具"
+}
