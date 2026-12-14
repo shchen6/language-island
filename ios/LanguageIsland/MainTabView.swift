@@ -44,6 +44,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("今天想学什么？").font(.title3.bold())
                         NavigationLink { LibraryView() } label: { HomeActionCard(title: "词汇与完整句子", subtitle: "按主题学习，随时听发音", symbol: "character.book.closed") }
+                        NavigationLink { CompanionGallery() } label: { HomeActionCard(title: "角色口语陪练", subtitle: "选择伙伴，离线互动", symbol: "person.2") }
                         NavigationLink { DialogueView() } label: { HomeActionCard(title: "生活情景对话", subtitle: "学习真实日常交流", symbol: "bubble.left.and.bubble.right") }
                         NavigationLink { PracticeView() } label: { HomeActionCard(title: "听读跟练", subtitle: "听一句、读一句、录音回放", symbol: "headphones") }
                     }
