@@ -126,6 +126,7 @@
       buildSettings = {
         GENERATE_INFOPLIST_FILE = YES;
         INFOPLIST_KEY_CFBundleDisplayName = "语言小岛";
+        INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于录制并回放你的语言跟读练习，录音仅保存在本机。";
         INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
         IPHONEOS_DEPLOYMENT_TARGET = 17.0;
         PRODUCT_BUNDLE_IDENTIFIER = com.languageisland.app;
