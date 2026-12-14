@@ -1,7 +1,7 @@
 import Foundation
 
 enum StarterContent {
-    static let entries: [LearningEntry] = [
+    static let allEntries: [LearningEntry] = [
         // Cantonese: original starter expressions, Hong Kong colloquial usage.
         .init(id:"yue-001",language:.cantonese,kind:.word,category:"问候",original:"你好",pronunciation:"nei5 hou2",chinese:"你好",isFreeSample:true),
         .init(id:"yue-002",language:.cantonese,kind:.word,category:"日常",original:"唔该",pronunciation:"m4 goi1",chinese:"劳驾；谢谢（接受服务时）",isFreeSample:true),
@@ -28,6 +28,6 @@ enum StarterContent {
     ]
 
     static func entries(language: LearningLanguage, kind: LearningContentKind? = nil) -> [LearningEntry] {
-        entries.filter { $0.language == language && (kind == nil || $0.kind == kind) }
+        allEntries.filter { $0.language == language && (kind == nil || $0.kind == kind) }
     }
 }
