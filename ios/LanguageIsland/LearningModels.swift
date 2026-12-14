@@ -16,7 +16,7 @@ enum LearningLanguage: String, CaseIterable, Identifiable, Codable {
     var isPrimary: Bool { self == .cantonese }
 }
 
-enum LearningContentKind: String, Codable {
+enum LearningContentKind: String, Codable, Hashable {
     case word, phrase, dialogue
 }
 
