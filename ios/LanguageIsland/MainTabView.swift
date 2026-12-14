@@ -1,0 +1,160 @@
+import SwiftUI
+
+struct MainTabView: View {
+    @Environment(LearningStore.self) private var learning
+    var body: some View {
+        TabView(selection: Binding(get: { learning.selectedTab }, set: { learning.selectedTab = $0 })) {
+            HomeView().tabItem { Label("首页", systemImage: "house") }.tag(AppTab.home)
+            CourseView().tabItem { Label("课程", systemImage: "book.closed") }.tag(AppTab.courses)
+            PracticeView().tabItem { Label("练习", systemImage: "headphones") }.tag(AppTab.practice)
+            LibraryView().tabItem { Label("词库", systemImage: "books.vertical") }.tag(AppTab.library)
+            ProfileView().tabItem { Label("我的", systemImage: "person.crop.circle") }.tag(AppTab.mine)
+        }
+        .tint(Color(red: 0.13, green: 0.48, blue: 0.34))
+    }
+}
+
+struct LanguagePicker: View {
+    @Environment(LearningStore.self) private var learning
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(LearningLanguage.allCases) { language in
+                Button(language.displayName) { learning.switchLanguage(to: language) }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 10)
+                    .background(learning.language == language ? Color.green.opacity(0.16) : Color(.secondarySystemBackground))
+                    .foregroundStyle(learning.language == language ? Color.green : Color.primary)
+                    .clipShape(Capsule()).buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+struct HomeView: View {
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("LANGUAGE ISLAND").font(.caption.weight(.bold)).tracking(2).foregroundStyle(.secondary)
+                        Text("语言小岛").font(.largeTitle.bold())
+                        Text("每天一点点，开口自然说。").foregroundStyle(.secondary)
+                    }
+                    LanguagePicker()
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("今天想学什么？").font(.title3.bold())
+                        NavigationLink { LibraryView() } label: { HomeActionCard(title: "词汇与完整句子", subtitle: "按主题学习，随时听发音", symbol: "character.book.closed") }
+                        NavigationLink { DialogueView() } label: { HomeActionCard(title: "生活情景对话", subtitle: "学习真实日常交流", symbol: "bubble.left.and.bubble.right") }
+                        NavigationLink { PracticeView() } label: { HomeActionCard(title: "听读跟练", subtitle: "听一句、读一句、录音回放", symbol: "headphones") }
+                    }
+                    Text("粤语主修 · 日语 · 韩语").font(.footnote).foregroundStyle(.secondary)
+                }.padding()
+            }.navigationBarHidden(true)
+        }
+    }
+}
+
+struct HomeActionCard: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.title2).foregroundStyle(.green).frame(width: 48, height: 48).background(Color.green.opacity(0.12)).clipShape(RoundedRectangle(cornerRadius: 14))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline).foregroundStyle(.primary)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+        }.padding().background(Color(.secondarySystemBackground)).clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+struct CourseView: View {
+    @Environment(LearningStore.self) private var learning
+    var body: some View {
+        NavigationStack {
+            List {
+                Section { LanguagePicker().listRowInsets(EdgeInsets()) }
+                Section("学习课程") {
+                    Label("\(learning.language.displayName)基础发音", systemImage: "waveform")
+                    Label("日常生活表达", systemImage: "text.bubble")
+                    Label("常见交流场景", systemImage: "person.2")
+                }
+            }.navigationTitle("课程")
+        }
+    }
+}
+
+struct PracticeView: View {
+    @Environment(LearningStore.self) private var learning
+    @State private var speech = SpeechService()
+    private var sample: String {
+        switch learning.language {
+        case .cantonese: "你好，今日过得点呀？"
+        case .japanese: "こんにちは。今日はどうですか？"
+        case .korean: "안녕하세요. 오늘은 어때요?"
+        }
+    }
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 22) {
+                LanguagePicker()
+                Text("听读跟练").font(.largeTitle.bold())
+                Text(sample).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+                Text("先听标准发音，再跟读练习").foregroundStyle(.secondary)
+                Button { speech.speak(sample, language: learning.language, rate: Float(learning.speechRate)) } label: {
+                    Label("播放发音", systemImage: "speaker.wave.2.fill").frame(maxWidth: .infinity).padding()
+                }.buttonStyle(.borderedProminent)
+                VStack(alignment: .leading) {
+                    Text("朗读速度")
+                    Slider(value: $learning.speechRate, in: 0.35...0.55)
+                }
+                Text("录音跟读功能将在下一开发阶段接入。").font(.footnote).foregroundStyle(.secondary)
+                Spacer()
+            }.padding().navigationTitle("练习")
+        }.onDisappear { speech.stop() }
+    }
+}
+
+struct LibraryView: View {
+    @Environment(LearningStore.self) private var learning
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                LanguagePicker().padding(.horizontal)
+                ContentUnavailableView("三语词库导入中", systemImage: "books.vertical", description: Text("正在将现有网页词库整理为原生离线数据。"))
+                Spacer()
+            }.navigationTitle("词库")
+        }
+    }
+}
+
+struct DialogueView: View {
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView("情景对话", systemImage: "bubble.left.and.bubble.right", description: Text("现有三语对话库将在内容导入阶段接入。"))
+                .navigationTitle("情景对话")
+        }
+    }
+}
+
+struct ProfileView: View {
+    @Environment(PurchaseManager.self) private var purchases
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("完整版") {
+                    if purchases.hasLifetimeAccess { Label("终身完整版已解锁", systemImage: "checkmark.seal.fill") }
+                    else { NavigationLink("解锁终身完整版") { LifetimePaywall() } }
+                    Button("恢复购买") { Task { await purchases.restorePurchases() } }
+                }
+                Section("设置") {
+                    Label("离线优先", systemImage: "wifi.slash")
+                    Label("无需注册账号", systemImage: "person.crop.circle.badge.checkmark")
+                }
+            }.navigationTitle("我的")
+        }
+    }
+}
