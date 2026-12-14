@@ -130,6 +130,7 @@ struct PracticeView: View {
                         .disabled(!recorder.hasRecording)
                 }.buttonStyle(.bordered)
                 Text(recorder.status).font(.footnote).foregroundStyle(.secondary)
+                if !speech.status.isEmpty { Text(speech.status).font(.footnote).foregroundStyle(.orange).multilineTextAlignment(.center) }
                 Text("录音只保存在本机，不会上传。").font(.caption).foregroundStyle(.secondary)
                 Spacer()
             }.padding().navigationTitle("练习")
