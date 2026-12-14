@@ -1,4 +1,4 @@
-const CACHE='language-island-v10';
+const CACHE='language-island-v11';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./ko-vocab.js?v=20261213-4','./ja-vocab.js?v=20261213-4','./yue-vocab.js?v=20261213-4','./daily-dialogues.js?v=20261214-1'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
