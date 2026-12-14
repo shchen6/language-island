@@ -91,31 +91,49 @@ struct CourseView: View {
 struct PracticeView: View {
     @Environment(LearningStore.self) private var learning
     @State private var speech = SpeechService()
+    @State private var recorder = PracticeRecorder()
     private var sample: String {
         switch learning.language {
-        case .cantonese: "你好，今日过得点呀？"
+        case .cantonese: "你好，今日過得點呀？"
         case .japanese: "こんにちは。今日はどうですか？"
         case .korean: "안녕하세요. 오늘은 어때요?"
         }
     }
     var body: some View {
         NavigationStack {
-            VStack(spacing: 22) {
+            VStack(spacing:20) {
                 LanguagePicker()
                 Text("听读跟练").font(.largeTitle.bold())
                 Text(sample).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
-                Text("先听标准发音，再跟读练习").foregroundStyle(.secondary)
-                Button { speech.speak(sample, language: learning.language, rate: Float(learning.speechRate)) } label: {
-                    Label("播放发音", systemImage: "speaker.wave.2.fill").frame(maxWidth: .infinity).padding()
-                }.buttonStyle(.borderedProminent)
-                VStack(alignment: .leading) {
-                    Text("朗读速度")
-                    Slider(value: $learning.speechRate, in: 0.35...0.55)
+                Text("先听标准发音，再录下自己的朗读").foregroundStyle(.secondary)
+                HStack {
+                    Button { speech.speak(sample,language:learning.language,rate:AVSpeechUtteranceDefaultSpeechRate) } label: {
+                        Label("正常播放",systemImage:"speaker.wave.2.fill")
+                    }.buttonStyle(.borderedProminent)
+                    Button { speech.speak(sample,language:learning.language,rate:AVSpeechUtteranceMinimumSpeechRate) } label: {
+                        Label("慢速播放",systemImage:"tortoise")
+                    }.buttonStyle(.bordered)
                 }
-                Text("录音跟读功能将在下一开发阶段接入。").font(.footnote).foregroundStyle(.secondary)
+                Divider()
+                Text("我的跟读").font(.headline)
+                if recorder.isRecording {
+                    Button { recorder.stop() } label: { Label("停止录音",systemImage:"stop.circle.fill") }
+                        .buttonStyle(.borderedProminent).tint(.red)
+                } else {
+                    Button { recorder.start() } label: { Label("开始录音",systemImage:"mic.circle.fill") }
+                        .buttonStyle(.borderedProminent)
+                }
+                HStack {
+                    Button { recorder.play() } label: { Label("回放录音",systemImage:"play.circle") }
+                        .disabled(!recorder.hasRecording || recorder.isRecording)
+                    Button(role:.destructive) { recorder.delete() } label: { Label("删除录音",systemImage:"trash") }
+                        .disabled(!recorder.hasRecording)
+                }.buttonStyle(.bordered)
+                Text(recorder.status).font(.footnote).foregroundStyle(.secondary)
+                Text("录音只保存在本机，不会上传。").font(.caption).foregroundStyle(.secondary)
                 Spacer()
             }.padding().navigationTitle("练习")
-        }.onDisappear { speech.stop() }
+        }.onDisappear { speech.stop(); if recorder.isRecording { recorder.stop() } }
     }
 }
 
