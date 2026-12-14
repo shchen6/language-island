@@ -1,6 +1,7 @@
 import Foundation
 import StoreKit
 import SwiftUI
+import Observation
 
 /// StoreKit 2 lifetime unlock. Configure this product in App Store Connect before sandbox testing.
 @MainActor
@@ -11,6 +12,8 @@ final class PurchaseManager {
     private(set) var product: Product?
     private(set) var hasLifetimeAccess = false
     private(set) var isLoading = false
+    private(set) var isPurchasing = false
+    private(set) var isRestoring = false
     private(set) var purchaseMessage: String?
     private var updatesTask: Task<Void, Never>?
 
@@ -29,10 +32,16 @@ final class PurchaseManager {
     deinit { updatesTask?.cancel() }
 
     func loadProduct() async {
+        guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         do {
             product = try await Product.products(for: [Self.productID]).first
+            if product == nil {
+                purchaseMessage = "购买项目暂不可用，请稍后重试。"
+            } else if !hasLifetimeAccess {
+                purchaseMessage = nil
+            }
         } catch {
             purchaseMessage = "暂时无法获取 App Store 商品，请检查网络后重试。"
         }
@@ -50,11 +59,14 @@ final class PurchaseManager {
     }
 
     func purchase() async {
+        guard !isPurchasing, !hasLifetimeAccess else { return }
         guard let product else {
             await loadProduct()
             purchaseMessage = "暂时无法取得购买项目，请稍后重试。"
             return
         }
+        isPurchasing = true
+        defer { isPurchasing = false }
         do {
             switch try await product.purchase() {
             case .success(let result):
@@ -72,6 +84,9 @@ final class PurchaseManager {
     }
 
     func restorePurchases() async {
+        guard !isRestoring else { return }
+        isRestoring = true
+        defer { isRestoring = false }
         do {
             try await AppStore.sync()
             await refreshEntitlements()
@@ -103,19 +118,24 @@ struct LifetimePaywall: View {
             Text("语言小岛 · 终身完整版").font(.title2.bold())
             Text("一次购买，永久解锁三语完整学习内容。")
                 .multilineTextAlignment(.center)
-            if let product = purchases.product {
+            if purchases.hasLifetimeAccess {
+                Label("终身完整版已解锁", systemImage: "checkmark.seal.fill")
+            } else if let product = purchases.product {
                 Text(product.displayPrice).font(.largeTitle.bold())
                 Button("一次性购买") {
                     Task { await purchases.purchase() }
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(purchases.isPurchasing)
+                if purchases.isPurchasing { ProgressView("正在处理购买…") }
             } else {
                 ProgressView("正在获取 App Store 价格…")
             }
-            Button("恢复购买") {
+            Button(purchases.isRestoring ? "正在恢复…" : "恢复购买") {
                 Task { await purchases.restorePurchases() }
             }
             .buttonStyle(.plain)
+            .disabled(purchases.isRestoring)
             if let message = purchases.purchaseMessage {
                 Text(message).font(.footnote).foregroundStyle(.secondary)
             }
