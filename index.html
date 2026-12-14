@@ -51,12 +51,13 @@ const app=document.getElementById('app');let lang='yue',page='home',category='�
 let db={};try{db=JSON.parse(localStorage.getItem('lingua-island-v1.1')||'{}')}catch(e){}
 function profile(){if(!db[lang])db[lang]={seen:{},wrong:{},fav:{},review:{},total:0,correct:0,minutes:0};return db[lang]}
 function save(){try{localStorage.setItem('lingua-island-v1.1',JSON.stringify(db))}catch(e){}}
-function setLang(l){if(!['ja','ko','yue'].includes(l))return;speechToken++;try{speechSynthesis.cancel()}catch(e){}stopDialogue();topicScroll=0;lang=l;dialogueIndex=0;category='全部';page='home';idx=0;quiz=null;answered=false;vocabPage=0;lessonList=[];render()}
+const languageViews={};
+function setLang(l){if(!['ja','ko','yue'].includes(l)||l===lang)return;const currentPage=page;const lessonCat=lessonList[idx]?.cat;languageViews[lang]={category,vocabType,topicScroll,vocabPage,dialogueIndex};speechToken++;stopDialogue();lang=l;const saved=languageViews[l];category=saved?.category||'全部';vocabType=saved?.vocabType||vocabType;topicScroll=saved?.topicScroll||0;vocabPage=saved?.vocabPage||0;dialogueIndex=saved?.dialogueIndex??dialogueIndex;idx=0;quiz=null;answered=false;lessonList=[];if(!vocabFiltered(all()).length){category='全部';vocabPage=0;topicScroll=0}page=currentPage;if(page==='quiz'){newQuiz();return}if(page==='lesson'){const norm=x=>String(x||'').replace(/與/g,'与').replace(/禮/g,'礼').replace(/問/g,'问').replace(/機/g,'机').replace(/場/g,'场').replace(/醫/g,'医').replace(/購/g,'购').replace(/飲/g,'饮').replace(/緊/g,'紧').replace(/數/g,'数').replace(/時/g,'时').replace(/間/g,'间');const match=all().find(x=>norm(x.cat)===norm(lessonCat));if(match){startLesson(match.cat);return}page='course'}const ds=(window.DAILY_DIALOGUES||{})[lang]||[];if(dialogueIndex>=ds.length)dialogueIndex=0;render()}
 
 let dialogueToken=0;
 function stopDialogue(){dialogueToken++;try{speechSynthesis.cancel()}catch(e){}}
 function playDialogue(){const list=(window.DAILY_DIALOGUES||{})[lang]||[];const d=list[dialogueIndex];if(!d)return;stopDialogue();const token=dialogueToken;let i=0;const next=()=>{if(token!==dialogueToken||i>=d[1].length)return;const line=d[1][i++];if(!('speechSynthesis'in window)){return}const u=new SpeechSynthesisUtterance(line[1]);u.lang=({yue:'zh-HK',ja:'ja-JP',ko:'ko-KR'})[lang];u.rate=1;u.onend=()=>{if(token===dialogueToken)setTimeout(next,450)};speechSynthesis.speak(u)};next()}
-function go(p){stopDialogue();speechToken++;page=p;render();window.scrollTo(0,0)}
+function go(p){if(page==='vocab')topicScroll=document.getElementById('topicTabs')?.scrollLeft||0;stopDialogue();speechToken++;page=p;render();window.scrollTo(0,0)}
 function all(){const base=lang==='ja'?bank:lang==='ko'?koBank:yueBank;const extra=lang==='ja'?(window.JA_EXTRA_VOCAB||[]):lang==='ko'?(window.KO_EXTRA_VOCAB||[]):(window.YUE_EXTRA_VOCAB||[]);const seen=new Set();return [...base,...extra].filter(x=>{if(!x||!x.jp||seen.has(x.jp))return false;seen.add(x.jp);return true})}
 function speak(t,slow=false,language=lang){
  if(!('speechSynthesis'in window)){alert('此浏览器不支持语音朗读');return}
@@ -107,8 +108,8 @@ function render(){
  else if(page==='me'){let wrong=Object.keys(p.wrong),favs=all().filter(x=>p.fav[x.jp]);app.innerHTML=`<div class="card hero"><div class="eyebrow">MY LEARNING RECORD</div><div class="h2">我的学习档案</div><div class="grid"><div><div class="big">${seen}</div><div class="tiny">已学习条目</div></div><div><div class="big">${p.total}</div><div class="tiny">练习次数</div></div><div><div class="big">${p.total?Math.round(p.correct/p.total*100):0}%</div><div class="tiny">练习正确率</div></div><div><div class="big">${wrong.length}</div><div class="tiny">待加强条目</div></div></div></div><div class="card"><b>我的收藏（${favs.length}）</b>${favs.map(x=>card(x)).join('')||'<p class="tiny">还没有收藏内容。</p>'}</div><div class="card"><b>数据管理</b><p class="tiny">学习记录保存在当前设备浏览器。清理浏览器数据可能导致记录丢失，建议定期导出。</p><button onclick="exportData()">导出学习备份</button><button class="ghost" onclick="importData()">导入备份</button></div>`}
 }
 let lessonList=[];
-function startLesson(c){lessonList=all().filter(x=>!c||c==='全部'||x.cat===c);if(!lessonList.length){alert('这个分类暂时没有词条');return}idx=0;page='lesson';render()}
-function gradeLesson(g){let x=lessonList[idx];mark(x,g);daily().count=Math.min(10,(daily().count||0)+1);save();idx++;if(idx>=lessonList.length){page='home';render();alert('本组练习完成！你可以继续自由选择词条学习。')}else render()}
+function startLesson(c){category=c||'全部';vocabType='all';vocabPage=0;topicScroll=0;lessonList=all().filter(x=>!c||c==='全部'||x.cat===c);if(!lessonList.length){alert('这个分类暂时没有词条');return}idx=0;page='lesson';render()}
+function gradeLesson(g){let x=lessonList[idx];mark(x,g);daily().count=Math.min(10,(daily().count||0)+1);save();idx++;if(idx>=lessonList.length){page='course';render();alert('本组练习完成！你可以继续自由选择词条学习。')}else render()}
 function openCat(c){topicScroll=0;vocabType='all';category=c;page='vocab';vocabPage=0;render()}
 function matchesVocabType(x){return vocabType==='all'||(vocabType==='phrase'?x.type==='phrase':x.type!=='phrase')}
 function setVocabType(t){topicScroll=0;vocabType=t;category='全部';vocabPage=0;render()}
@@ -127,7 +128,7 @@ let mediaRec=null,mediaStream=null,recordedUrl=null;
 async function recordToggle(){let btn=document.getElementById('recbtn');if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();btn.textContent='● 开始录音跟读';return}try{mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});let chunks=[];mediaRec=new MediaRecorder(mediaStream);mediaRec.ondataavailable=e=>chunks.push(e.data);mediaRec.onstop=()=>{mediaStream.getTracks().forEach(t=>t.stop());if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(new Blob(chunks,{type:mediaRec.mimeType}));let a=document.getElementById('myAudio');a.src=recordedUrl;a.style.display='block';document.getElementById('recMsg').textContent='录音完成，可以回放并与标准发音比较。'};mediaRec.start();btn.textContent='■ 停止录音'}catch(e){alert('录音需要通过 HTTPS 打开，并允许浏览器使用麦克风。请检查 Safari/Chrome 权限。')}}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='语言小岛学习备份.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(){let i=document.createElement('input');i.type='file';i.accept='application/json';i.onchange=()=>{let f=i.files[0],r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();render();alert('导入成功')}catch(e){alert('文件格式不正确')}};r.readAsText(f)};i.click()}
-function goQuiz(){stopDialogue();speechToken++;page='quiz';newQuiz();window.scrollTo(0,0)}
+function goQuiz(){if(page==='vocab')topicScroll=document.getElementById('topicTabs')?.scrollLeft||0;stopDialogue();speechToken++;page='quiz';newQuiz();window.scrollTo(0,0)}
 function switchPage(p){page=p;render()}
 function setActiveNav(){}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{};}
