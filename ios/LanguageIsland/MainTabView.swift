@@ -121,22 +121,88 @@ struct PracticeView: View {
 
 struct LibraryView: View {
     @Environment(LearningStore.self) private var learning
+    @State private var kind: LearningContentKind = .word
+    @State private var search = ""
+    @State private var speech = SpeechService()
+
+    private var filtered: [LearningEntry] {
+        StarterContent.entries(language: learning.language, kind: kind).filter {
+            search.isEmpty || $0.original.localizedCaseInsensitiveContains(search) || $0.chinese.localizedCaseInsensitiveContains(search)
+        }
+    }
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
+            VStack(spacing:12) {
                 LanguagePicker().padding(.horizontal)
-                ContentUnavailableView("三语词库导入中", systemImage: "books.vertical", description: Text("正在将现有网页词库整理为原生离线数据。"))
-                Spacer()
-            }.navigationTitle("词库")
-        }
+                Picker("内容类型", selection:$kind) {
+                    Text("词汇").tag(LearningContentKind.word)
+                    Text("句子").tag(LearningContentKind.phrase)
+                }.pickerStyle(.segmented).padding(.horizontal)
+                TextField("搜索原文或中文",text:$search).textFieldStyle(.roundedBorder).padding(.horizontal)
+                if filtered.isEmpty {
+                    ContentUnavailableView("暂时没有匹配内容",systemImage:"magnifyingglass")
+                } else {
+                    List(filtered) { entry in
+                        NavigationLink {
+                            LearningEntryDetail(entry:entry)
+                        } label: {
+                            VStack(alignment:.leading,spacing:5) {
+                                Text(entry.original).font(.headline)
+                                Text(entry.chinese).font(.subheadline).foregroundStyle(.secondary)
+                                Text(entry.pronunciation).font(.caption).foregroundStyle(.secondary)
+                            }.padding(.vertical,4)
+                        }
+                    }.listStyle(.plain)
+                }
+            }.navigationTitle("词汇与句子")
+        }.onDisappear { speech.stop() }
+    }
+}
+
+struct LearningEntryDetail: View {
+    let entry: LearningEntry
+    @Environment(LearningStore.self) private var learning
+    @State private var speech = SpeechService()
+    var body: some View {
+        VStack(alignment:.leading,spacing:18) {
+            Text(entry.category.uppercased()).font(.caption.bold()).foregroundStyle(.secondary)
+            Text(entry.original).font(.largeTitle.bold())
+            Text(entry.pronunciation).font(.title3).foregroundStyle(.secondary)
+            Text(entry.chinese).font(.title3)
+            HStack {
+                Button { speech.speak(entry.original,language:entry.language,rate:AVSpeechUtteranceDefaultSpeechRate) } label: { Label("正常朗读",systemImage:"speaker.wave.2") }
+                Button { speech.speak(entry.original,language:entry.language,rate:AVSpeechUtteranceMinimumSpeechRate) } label: { Label("慢速朗读",systemImage:"tortoise") }
+            }.buttonStyle(.borderedProminent)
+            Button {
+                learning.toggleFavorite(entry.id)
+            } label: {
+                Label(learning.progress.favoriteEntryIDs.contains(entry.id) ? "取消收藏" : "收藏",systemImage:"star")
+            }.buttonStyle(.bordered)
+            Button("标记已学习") { learning.markLearned(entry.id) }.buttonStyle(.bordered)
+            Spacer()
+        }.padding().navigationTitle("学习内容").navigationBarTitleDisplayMode(.inline)
+        .onDisappear { speech.stop() }
     }
 }
 
 struct DialogueView: View {
+    @Environment(LearningStore.self) private var learning
     var body: some View {
         NavigationStack {
-            ContentUnavailableView("情景对话", systemImage: "bubble.left.and.bubble.right", description: Text("现有三语对话库将在内容导入阶段接入。"))
-                .navigationTitle("情景对话")
+            VStack(spacing:12) {
+                LanguagePicker().padding(.horizontal)
+                List(CompanionScene.samples.filter{$0.language == learning.language}) { scene in
+                    NavigationLink {
+                        CompanionChat(person: Companion.all.first{$0.language == learning.language}!,scene:scene)
+                    } label: {
+                        VStack(alignment:.leading,spacing:5) {
+                            Text(scene.title).font(.headline)
+                            Text(scene.opening.original).foregroundStyle(.secondary)
+                            Text(scene.opening.chinese).font(.caption).foregroundStyle(.secondary)
+                        }.padding(.vertical,4)
+                    }
+                }.listStyle(.plain)
+            }.navigationTitle("情景对话")
         }
     }
 }
