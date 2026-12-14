@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "commercialRelease": true,
+  "policy": "Only project-authored content with documented provenance may be bundled until third-party rights are verified.",
+  "excludedAssets": [
+    {"path":"ja-vocab.js","reason":"Contains CC BY-NC 4.0 classroom vocabulary; commercial use prohibited without separate written permission."},
+    {"path":"ko-vocab.js","reason":"MIT repository license recorded, but data-level ownership and all embedded source rights not yet independently verified."},
+    {"path":"yue-vocab.js","reason":"CC BY and possible ODbL database obligations require file-level provenance review; OpenCC Apache-2.0 notices also required."},
+    {"path":"daily-dialogues.js","reason":"Marked original curated but author/provenance audit not completed; do not import until content ownership and review are documented."}
+  ],
+  "nativeBundle": {
+    "thirdPartyVocabularyImported": false,
+    "thirdPartyDialogueImported": false,
+    "companionPrototypeAuthoredForProject": true,
+    "characterArtworkThirdPartyAssets": false
+  },
+  "releaseGate": "BLOCKED_PENDING_CONTENT_AUDIT"
+}
