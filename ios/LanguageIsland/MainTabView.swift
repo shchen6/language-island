@@ -77,11 +77,40 @@ struct CourseView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section { LanguagePicker().listRowInsets(EdgeInsets()) }
-                Section("学习课程") {
-                    Label("\(learning.language.displayName)基础发音", systemImage: "waveform")
-                    Label("日常生活表达", systemImage: "text.bubble")
-                    Label("常见交流场景", systemImage: "person.2")
+                Section {
+                    LanguagePicker().listRowInsets(EdgeInsets())
+                }
+                Section("从这里开始") {
+                    NavigationLink {
+                        PracticeView()
+                    } label: {
+                        Label("\(learning.language.displayName)发音与听读",systemImage:"waveform")
+                    }
+                    NavigationLink {
+                        LibraryView()
+                    } label: {
+                        Label("常用词汇",systemImage:"character.book.closed")
+                    }
+                    NavigationLink {
+                        LibraryView(initialKind:.phrase)
+                    } label: {
+                        Label("日常完整句子",systemImage:"text.quote")
+                    }
+                    NavigationLink {
+                        DialogueView()
+                    } label: {
+                        Label("生活情景对话",systemImage:"bubble.left.and.bubble.right")
+                    }
+                    NavigationLink {
+                        CompanionGallery()
+                    } label: {
+                        Label("选择口语陪练伙伴",systemImage:"person.2")
+                    }
+                }
+                Section("学习说明") {
+                    Label("每条内容提供原文、中文和发音提示",systemImage:"text.book.closed")
+                    Label("可正常播放，也可慢速跟读",systemImage:"tortoise")
+                    Label("收藏和学习记录保存在本机",systemImage:"iphone")
                 }
             }.navigationTitle("课程")
         }
@@ -140,7 +169,8 @@ struct PracticeView: View {
 
 struct LibraryView: View {
     @Environment(LearningStore.self) private var learning
-    @State private var kind: LearningContentKind = .word
+    @State private var kind: LearningContentKind
+    init(initialKind: LearningContentKind = .word) { _kind = State(initialValue: initialKind) }
     @State private var search = ""
     @State private var speech = SpeechService()
 
