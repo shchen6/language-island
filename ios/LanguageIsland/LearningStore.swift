@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-enum AppTab: Hashable { case home, courses, practice, library, mine }
+enum AppTab: Hashable { case home, practice, library, companion, mine }
 
 @MainActor
 @Observable

@@ -18,10 +18,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Show Xcode version
         run: xcodebuild -version
-      - name: Compile pinned inference package for iOS Simulator
-        run: xcodebuild -scheme IslandLlama -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-        working-directory: ios/LocalInference
       - name: List project schemes
         run: xcodebuild -list -project ios/LanguageIsland.xcodeproj
       - name: Build iOS Simulator
         run: xcodebuild -project ios/LanguageIsland.xcodeproj -scheme LanguageIsland -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+  inference:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile pinned inference package for iOS Simulator
+        run: xcodebuild -scheme IslandLlama -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        working-directory: ios/LocalInference

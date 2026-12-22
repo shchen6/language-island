@@ -8,9 +8,24 @@ import Observation
 @Observable
 final class PurchaseManager {
     static let productID = "com.languageisland.lifetime"
+    static let engineProductID = "com.languageisland.ai.engine"
+
+    static func roleProductID(_ roleID: String) -> String {
+        "com.languageisland.ai.role.\(roleID)"
+    }
+
+    private static var supportedProductIDs: Set<String> {
+        Set([productID, engineProductID] + Companion.all.map { roleProductID($0.id) })
+    }
 
     private(set) var product: Product?
-    private(set) var hasLifetimeAccess = false
+    private(set) var verifiedProductIDs: Set<String> = []
+    var hasLifetimeAccess: Bool { verifiedProductIDs.contains(Self.productID) }
+
+    func hasAIEntitlements(for role: Companion) -> Bool {
+        verifiedProductIDs.contains(Self.engineProductID)
+            && verifiedProductIDs.contains(Self.roleProductID(role.id))
+    }
     private(set) var isLoading = false
     private(set) var isPurchasing = false
     private(set) var isRestoring = false
@@ -24,8 +39,8 @@ final class PurchaseManager {
             }
         }
         Task {
-            await loadProduct()
             await refreshEntitlements()
+            await loadProduct()
         }
     }
 
@@ -48,14 +63,17 @@ final class PurchaseManager {
     }
 
     func refreshEntitlements() async {
-        var unlocked = false
+        var verified: Set<String> = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
-            if transaction.productID == Self.productID, transaction.revocationDate == nil {
-                unlocked = true
+            if Self.supportedProductIDs.contains(transaction.productID),
+               transaction.productType == .nonConsumable,
+               transaction.revocationDate == nil,
+               !transaction.isUpgraded {
+                verified.insert(transaction.productID)
             }
         }
-        hasLifetimeAccess = unlocked
+        verifiedProductIDs = verified
     }
 
     func purchase() async {
@@ -90,7 +108,7 @@ final class PurchaseManager {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            purchaseMessage = hasLifetimeAccess ? "已恢复终身完整版。" : "未找到此 Apple 账户的有效购买记录。"
+            purchaseMessage = !verifiedProductIDs.isEmpty ? "已恢复有效买断权益。" : "未找到此 Apple 账户的有效购买记录。"
         } catch {
             purchaseMessage = "恢复购买失败，请检查网络后重试。"
         }
@@ -101,10 +119,12 @@ final class PurchaseManager {
             purchaseMessage = "交易验证未通过，暂未解锁。"
             return
         }
-        if transaction.productID == Self.productID {
+        if Self.supportedProductIDs.contains(transaction.productID), transaction.productType == .nonConsumable {
             await transaction.finish()
             await refreshEntitlements()
-            purchaseMessage = hasLifetimeAccess ? "终身完整版已解锁。" : nil
+            if transaction.productID == Self.productID {
+                purchaseMessage = hasLifetimeAccess ? "终身完整版已解锁。" : nil
+            }
         }
     }
 }
@@ -128,8 +148,10 @@ struct LifetimePaywall: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(purchases.isPurchasing)
                 if purchases.isPurchasing { ProgressView("正在处理购买…") }
-            } else {
+            } else if purchases.isLoading {
                 ProgressView("正在获取 App Store 价格…")
+            } else {
+                Button("重新获取商品") { Task { await purchases.loadProduct() } }
             }
             Button(purchases.isRestoring ? "正在恢复…" : "恢复购买") {
                 Task { await purchases.restorePurchases() }

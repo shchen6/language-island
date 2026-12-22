@@ -102,7 +102,8 @@ struct CompanionGallery: View {
             VStack(alignment:.leading,spacing:16) {
                 LanguagePicker()
                 Text("选择口语伙伴").font(.title2.bold())
-                Text("离线情景陪练 · 预设互动对话").font(.caption).foregroundStyle(.secondary)
+                Text("预设练习 · 离线情景对话").font(.caption).foregroundStyle(.secondary)
+                Text("本地 AI 对话仍在设备和语言质量验证阶段。").font(.footnote).foregroundStyle(.secondary)
                 LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:12) {
                     ForEach(Companion.all.filter{$0.language == learning.language}) { person in
                         NavigationLink {

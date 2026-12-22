@@ -1,29 +1,28 @@
 # 语言小岛
 
-语言小岛原生 iOS 产品开发仓库。产品方向：粤语主修，日语、韩语辅助；无需注册，离线优先，一次性买断。
+面向中文使用者的 SwiftUI iPhone 学习应用，粤语主修，日语与韩语并列。V2 开发分支沿用 iOS 17 和 Bundle ID `com.languageisland.app`。进度、收藏和错题仍使用原有存档；新增复习卡兼容旧记录。
 
-## 商业内容安全规则
+## 当前交付范围
 
-- 原生 iOS 商业版本不得自动导入根目录旧网页词库或旧对话文件。
-- `ja-vocab.js` 含 CC BY-NC 4.0 内容，商业版本禁止使用，除非取得权利人单独书面商业授权。
-- `ko-vocab.js`、`yue-vocab.js` 虽记录有可商用许可，但数据文件级权利链、数据库许可义务和署名要求仍须完成审查后才能使用。
-- `daily-dialogues.js` 虽标注为项目整理内容，作者和逐条来源尚未完成审计，暂不导入收费原生 App。
-- 原生角色陪练的少量示例台词为本项目新写；正式扩充内容须逐条登记来源并完成语言审校。
-- 商业发布门槛详见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) 和 [商业内容清单](Resources/commercial-content-manifest.json)。
+- 首页、词库、练习、角色陪练和设置。词句可按原文、读音或中文查找。提供离线跟读、录音回放、到期复习和错题复习。
+- 12 个原有角色、18 个预设情景。真实 llama.cpp 推理已经在 Linux 测试程序中运行。iPhone 上的自由对话仍待集成和测试。
+- 开发词典可从已锁定的上游文件生成 SQLite 草稿包。三语正式内容仍需来源审计和语言审校。开发版显示内容待审校提示。
+- 保留学习买断商品 ID。Xcode 本地配置包含学习、引擎和 12 个独立角色的测试商品。当前 App 的购买入口仅供验证原学习商品流程。
 
-## 开发状态
+见 [V2 开发执行记录](docs/IOS_V2_DELIVERY.md)、[逐语数据统计](docs/V2_CONTENT_COUNTS.json) 和 [商业内容门禁](ios/LanguageIsland/Resources/commercial-content-manifest.json)。
 
-当前原生项目为开发骨架及角色陪练交互原型，尚未达到可上架状态。商业内容清单标记为 `BLOCKED_PENDING_CONTENT_AUDIT`，不得将当前构建宣传为已完成法律审查或可立即收费发布。
+## 构建与测试
 
-## 商业模式规划
+使用具备 iOS SDK 的 Xcode 16 或更高版本打开 `ios/LanguageIsland.xcodeproj`，选择共享 `LanguageIsland` scheme。运行无签名的模拟器 Debug 构建和开发侧内容测试。
 
-免费下载；免费体验每种语言100词、30句、3组对话；终身完整版一次性买断。价格目标为首发39元、正式59元，最终价格以 App Store Connect 实际商品配置为准。无 AI 云端服务、无订阅、无广告。
+```sh
+xcodebuild -project ios/LanguageIsland.xcodeproj -scheme LanguageIsland \
+  -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/content -v
+```
 
+可选 AI 开发库以独立 Swift package 维护在 `ios/LocalInference`。CI 单独尝试构建该包。正式配置和归档在内容审计通过前由 Xcode 门禁拒绝。
 
-## 原生 iOS 原型当前进度（2026-12-14）
-- 已接入本地学习状态、三语切换、词汇/句子浏览、搜索、收藏与学习记录。
-- 已接入系统语音播放、慢速朗读和本地录音回放。
-- 已补充三语原创情景对话原型（每种语言6组）。
-- 旧网页词库及来源不清/非商业许可数据仍排除在原生包外。
-- 已加入 macOS GitHub Actions 构建工作流；构建结果以 Actions 实际运行状态为准。
-- 原型仍需完整内容扩充、购买沙盒配置、隐私/权限实机检查和 App Store 提交前审核。尚未宣称可直接上架。
+## 资源使用
+
+旧网页继续使用根目录现有文件。原生工程禁止导入 `ja-vocab.js`、`ko-vocab.js`、`yue-vocab.js`、`daily-dialogues.js`，详细许可与隔离范围见 [第三方许可台账](THIRD_PARTY_NOTICES.md)。产品规划为基础免费、学习买断、本地 AI 引擎买断和独立角色买断。正式定价由后续确认和 App Store Connect 配置决定。

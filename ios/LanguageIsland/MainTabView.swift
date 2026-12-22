@@ -6,9 +6,10 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: Binding(get: { learning.selectedTab }, set: { learning.selectedTab = $0 })) {
             HomeView().tabItem { Label("首页", systemImage: "house") }.tag(AppTab.home)
-            CourseView().tabItem { Label("课程", systemImage: "book.closed") }.tag(AppTab.courses)
-            PracticeView().tabItem { Label("练习", systemImage: "headphones") }.tag(AppTab.practice)
             LibraryView().tabItem { Label("词库", systemImage: "books.vertical") }.tag(AppTab.library)
+            PracticeView().tabItem { Label("练习", systemImage: "headphones") }.tag(AppTab.practice)
+            NavigationStack { CompanionGallery() }
+                .tabItem { Label("角色陪练", systemImage: "person.2") }.tag(AppTab.companion)
             ProfileView().tabItem { Label("我的", systemImage: "person.crop.circle") }.tag(AppTab.mine)
         }
         #if DEBUG
@@ -46,13 +47,13 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("LANGUAGE ISLAND").font(.caption.weight(.bold)).tracking(2).foregroundStyle(.secondary)
                         Text("语言小岛").font(.largeTitle.bold())
                         Text("每天一点点，开口自然说。").foregroundStyle(.secondary)
                     }
                     LanguagePicker()
                     VStack(alignment: .leading, spacing: 12) {
                         Text("今天想学什么？").font(.title3.bold())
+                        NavigationLink { CourseView() } label: { HomeActionCard(title: "零基础路线", subtitle: "从发音、词句到情景对话", symbol: "book.closed") }
                         NavigationLink { LibraryView() } label: { HomeActionCard(title: "词汇与完整句子", subtitle: "按主题学习，随时听发音", symbol: "character.book.closed") }
                         NavigationLink { CompanionGallery() } label: { HomeActionCard(title: "角色口语陪练", subtitle: "选择伙伴，离线互动", symbol: "person.2") }
                         NavigationLink { DialogueView() } label: { HomeActionCard(title: "生活情景对话", subtitle: "学习真实日常交流", symbol: "bubble.left.and.bubble.right") }
@@ -85,45 +86,43 @@ struct HomeActionCard: View {
 struct CourseView: View {
     @Environment(LearningStore.self) private var learning
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    LanguagePicker().listRowInsets(EdgeInsets())
+        List {
+            Section {
+                LanguagePicker().listRowInsets(EdgeInsets())
+            }
+            Section("从这里开始") {
+                NavigationLink {
+                    PracticeView()
+                } label: {
+                    Label("\(learning.language.displayName)发音与听读",systemImage:"waveform")
                 }
-                Section("从这里开始") {
-                    NavigationLink {
-                        PracticeView()
-                    } label: {
-                        Label("\(learning.language.displayName)发音与听读",systemImage:"waveform")
-                    }
-                    NavigationLink {
-                        LibraryView()
-                    } label: {
-                        Label("常用词汇",systemImage:"character.book.closed")
-                    }
-                    NavigationLink {
-                        LibraryView(initialKind:.phrase)
-                    } label: {
-                        Label("日常完整句子",systemImage:"text.quote")
-                    }
-                    NavigationLink {
-                        DialogueView()
-                    } label: {
-                        Label("生活情景对话",systemImage:"bubble.left.and.bubble.right")
-                    }
-                    NavigationLink {
-                        CompanionGallery()
-                    } label: {
-                        Label("选择口语陪练伙伴",systemImage:"person.2")
-                    }
+                NavigationLink {
+                    LibraryView()
+                } label: {
+                    Label("常用词汇",systemImage:"character.book.closed")
                 }
-                Section("学习说明") {
-                    Label("每条内容提供原文、中文和发音提示",systemImage:"text.book.closed")
-                    Label("可正常播放，也可慢速跟读",systemImage:"tortoise")
-                    Label("收藏和学习记录保存在本机",systemImage:"iphone")
+                NavigationLink {
+                    LibraryView(initialKind:.phrase)
+                } label: {
+                    Label("日常完整句子",systemImage:"text.quote")
                 }
-            }.navigationTitle("课程")
-        }
+                NavigationLink {
+                    DialogueView()
+                } label: {
+                    Label("生活情景对话",systemImage:"bubble.left.and.bubble.right")
+                }
+                NavigationLink {
+                    CompanionGallery()
+                } label: {
+                    Label("选择口语陪练伙伴",systemImage:"person.2")
+                }
+            }
+            Section("学习说明") {
+                Label("每条内容提供原文、中文和发音提示",systemImage:"text.book.closed")
+                Label("可正常播放，也可慢速跟读",systemImage:"tortoise")
+                Label("收藏和学习记录保存在本机",systemImage:"iphone")
+            }
+        }.navigationTitle("课程")
     }
 }
 
@@ -215,6 +214,9 @@ struct LibraryView: View {
                     Text("词汇").tag(LearningContentKind.word)
                     Text("句子").tag(LearningContentKind.phrase)
                 }.pickerStyle(.segmented).padding(.horizontal)
+                #if DEBUG
+                NavigationLink("大词典开发预览") { DraftDictionaryView(language: learning.language) }
+                #endif
                 TextField("搜索原文、中文或读音",text:$search).textFieldStyle(.roundedBorder).padding(.horizontal)
                 if filtered.isEmpty {
                     ContentUnavailableView("暂时没有匹配内容",systemImage:"magnifyingglass")
