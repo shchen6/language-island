@@ -14,7 +14,7 @@
 
 ### 复现词典草稿构建
 
-从 [sources.lock.json](../tools/content/sources.lock.json) 下载指定文件，保留源文件与许可证据。可变 URL 更新后必须保存新的快照和哈希。使用 Python 3 和带 FTS5 trigram 的 SQLite，执行下列命令。示例中的环境变量取该清单对应值。
+使用 `python3 tools/content/fetch_source.py <来源ID> <缓存目录>` 按 [sources.lock.json](../tools/content/sources.lock.json) 下载指定文件，保留源文件与许可证据。可变 URL 更新后必须保存新的快照和哈希。使用 Python 3 和带 FTS5 trigram 的 SQLite，执行下列命令。示例中的环境变量取该清单对应值。
 
 ```sh
 python3 tools/content/import_dictionary.py "$IMPORT_FORMAT" "$SOURCE_FILE" \
@@ -48,7 +48,7 @@ python3 tools/content/build_pack.py \
 | 日语 | 36 | 5.217 秒 | 句子符合基本任务，缺少教材级复核 |
 | 韩语 | 12 | 2.511 秒 | 表述语义不自然 |
 
-样本数量不足以给模型定级或作为 iPhone 性能结果。默认模型暂未选定。需要独立评测每语至少 30 场、专人语言审校和 iPhone 飞行模式多轮测试。还需测最高内存、发热、电量和支持机型。使用该模型估算每 1,000 次全量下载约 1.834 TB 十进制流量，更新另计。托管单价和区域可达性尚未选定。
+重复测试进程峰值 RSS 为 1,969,216 KiB。样本数量不足以给模型定级或作为 iPhone 性能结果。默认模型暂未选定。需要独立评测每语至少 30 场、专人语言审校和 iPhone 飞行模式多轮测试。还需测最高内存、发热、电量和支持机型。使用该模型估算每 1,000 次全量下载约 1.834 TB 十进制流量，更新另计。托管单价和区域可达性尚未选定。
 
 ## M3–M5 交付和用户测试
 

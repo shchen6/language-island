@@ -9,7 +9,8 @@
     "license": "CC BY 4.0 for the main project; confirm individual file upstream obligations",
     "licenseEvidence": "https://github.com/rime/rime-cantonese/blob/259f0e48bba840c3a2e0d117539e96937f3d89bc/README.md",
     "sha256": "54d174ad2bb997e4a678b7b076b84e4dc5914481b32467cdea3b43e88b7d5474",
-    "commercialUseApproved": false
+    "commercialUseApproved": false,
+    "bytes": 2630257
   },
   "wordshk-headwords": {
     "language": "yue",
@@ -21,7 +22,8 @@
     "license": "Public domain declaration applies to headwords and readings",
     "licenseEvidence": "https://words.hk/faiman/analysis/wordslist/",
     "sha256": "3b5af754a929bdab3abe73b6222804555752f94d72dd4b100a5a67e1d4418acb",
-    "commercialUseApproved": false
+    "commercialUseApproved": false,
+    "bytes": 1497207
   },
   "edrdg-jmdict": {
     "language": "ja",
@@ -33,7 +35,8 @@
     "license": "CC BY-SA 4.0",
     "licenseEvidence": "https://www.edrdg.org/edrdg/newlic.html",
     "sha256": "ae632b5c0746ff11153571f953114b2256cdac8ee368ac9125dc759d2775c44e",
-    "commercialUseApproved": false
+    "commercialUseApproved": false,
+    "bytes": 22279588
   },
   "kaikki-enwiktionary-ko": {
     "language": "ko",
@@ -45,6 +48,7 @@
     "license": "Wiktionary terms and contributor attribution require review for exact export",
     "licenseEvidence": "https://kaikki.org/dictionary/Korean/",
     "sha256": "c160b1dadd49b14109c2c1a29a616cc44064a738f91d2b98c1cdf457b90fde7f",
-    "commercialUseApproved": false
+    "commercialUseApproved": false,
+    "bytes": 207649961
   }
 }
