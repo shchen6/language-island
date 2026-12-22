@@ -1,0 +1,83 @@
+{
+  "checkedDate": "2026-12-22",
+  "snapshotStats": {
+    "rime-cantonese-words": {
+      "language": "yue",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 101132,
+      "distinctDisplayHeadwords": 101132,
+      "missingReading": 0,
+      "missingChinese": 101132,
+      "sqliteBytes": 53141504
+    },
+    "wordshk-headwords": {
+      "language": "yue",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 54065,
+      "distinctDisplayHeadwords": 54065,
+      "missingReading": 0,
+      "missingChinese": 54065,
+      "sqliteBytes": 26943488
+    },
+    "edrdg-jmdict": {
+      "language": "ja",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 219503,
+      "distinctDisplayHeadwords": 216403,
+      "missingReading": 0,
+      "missingChinese": 219503,
+      "sqliteBytes": 88391680
+    },
+    "kaikki-enwiktionary-ko": {
+      "language": "ko",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 33636,
+      "distinctDisplayHeadwords": 32760,
+      "missingReading": 645,
+      "missingChinese": 33636,
+      "sqliteBytes": 20099072
+    }
+  },
+  "cantoneseOverlappingDisplayHeadwords": 47893,
+  "prototype": [
+    {
+      "language": "yue",
+      "words": 6,
+      "legacyPhrasesOrSentences": 4,
+      "scriptedScenes": 6,
+      "characters": 4,
+      "grammar": 0,
+      "review": "draft"
+    },
+    {
+      "language": "ja",
+      "words": 4,
+      "legacyPhrasesOrSentences": 2,
+      "scriptedScenes": 6,
+      "characters": 4,
+      "grammar": 0,
+      "review": "draft"
+    },
+    {
+      "language": "ko",
+      "words": 4,
+      "legacyPhrasesOrSentences": 2,
+      "scriptedScenes": 6,
+      "characters": 4,
+      "grammar": 0,
+      "review": "draft"
+    }
+  ]
+}

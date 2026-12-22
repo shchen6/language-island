@@ -1,0 +1,50 @@
+{
+  "rime-cantonese-words": {
+    "language": "yue",
+    "format": "rime-words",
+    "filename": "rime.words.yaml",
+    "url": "https://raw.githubusercontent.com/rime/rime-cantonese/259f0e48bba840c3a2e0d117539e96937f3d89bc/jyut6ping3.words.dict.yaml",
+    "version": "2026.08.10 / 259f0e48bba840c3a2e0d117539e96937f3d89bc",
+    "author": "CanCLID",
+    "license": "CC BY 4.0 for the main project; confirm individual file upstream obligations",
+    "licenseEvidence": "https://github.com/rime/rime-cantonese/blob/259f0e48bba840c3a2e0d117539e96937f3d89bc/README.md",
+    "sha256": "54d174ad2bb997e4a678b7b076b84e4dc5914481b32467cdea3b43e88b7d5474",
+    "commercialUseApproved": false
+  },
+  "wordshk-headwords": {
+    "language": "yue",
+    "format": "wordshk",
+    "filename": "wordshk.csv",
+    "url": "https://words.hk/faiman/analysis/wordslist.csv",
+    "version": "2026-11-29",
+    "author": "words.hk",
+    "license": "Public domain declaration applies to headwords and readings",
+    "licenseEvidence": "https://words.hk/faiman/analysis/wordslist/",
+    "sha256": "3b5af754a929bdab3abe73b6222804555752f94d72dd4b100a5a67e1d4418acb",
+    "commercialUseApproved": false
+  },
+  "edrdg-jmdict": {
+    "language": "ja",
+    "format": "jmdict",
+    "filename": "jmdict.gz",
+    "url": "https://ftp.edrdg.org/pub/Nihongo/JMdict.gz",
+    "version": "2026-12-22 download snapshot",
+    "author": "EDRDG and JMdict contributors",
+    "license": "CC BY-SA 4.0",
+    "licenseEvidence": "https://www.edrdg.org/edrdg/newlic.html",
+    "sha256": "ae632b5c0746ff11153571f953114b2256cdac8ee368ac9125dc759d2775c44e",
+    "commercialUseApproved": false
+  },
+  "kaikki-enwiktionary-ko": {
+    "language": "ko",
+    "format": "kaikki-korean",
+    "filename": "kaikki-korean.jsonl",
+    "url": "https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl",
+    "version": "enwiktionary 2026-10-01; extracted 2026-10-30",
+    "author": "English Wiktionary contributors; extracted by Kaikki/Wiktextract",
+    "license": "Wiktionary terms and contributor attribution require review for exact export",
+    "licenseEvidence": "https://kaikki.org/dictionary/Korean/",
+    "sha256": "c160b1dadd49b14109c2c1a29a616cc44064a738f91d2b98c1cdf457b90fde7f",
+    "commercialUseApproved": false
+  }
+}

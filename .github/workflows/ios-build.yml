@@ -1,17 +1,26 @@
 name: iOS Build
 on:
   push:
-    branches: [ios-native-foundation]
+    branches: [ios-native-foundation, ios-v2-offline-ai]
   pull_request:
     branches: [ios-native-foundation]
   workflow_dispatch:
 jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate content pack tooling
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/content -v
   build:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Show Xcode version
         run: xcodebuild -version
+      - name: Compile pinned inference package for iOS Simulator
+        run: xcodebuild -scheme IslandLlama -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        working-directory: ios/LocalInference
       - name: List project schemes
         run: xcodebuild -list -project ios/LanguageIsland.xcodeproj
       - name: Build iOS Simulator

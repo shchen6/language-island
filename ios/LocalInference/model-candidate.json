@@ -1,0 +1,16 @@
+{
+  "status": "developmentBenchmarkOnly",
+  "publisher": "Qwen",
+  "repository": "Qwen/Qwen3-1.7B-GGUF",
+  "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+  "filename": "Qwen3-1.7B-Q8_0.gguf",
+  "quantization": "Q8_0",
+  "bytes": 1834426016,
+  "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+  "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf",
+  "license": "Apache-2.0",
+  "licenseURL": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/90862c4b9d2787eaed51d12237eafdfe7c5f6077/LICENSE",
+  "runtime": "llama.cpp b13604",
+  "validatedIPhoneModels": [],
+  "approvedTeachingLanguages": []
+}
