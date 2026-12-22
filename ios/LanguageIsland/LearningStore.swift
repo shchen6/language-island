@@ -41,6 +41,38 @@ final class LearningStore {
         else { progress.favoriteEntryIDs.insert(id) }
         saveProgress()
     }
+    func addToReview(_ id: String) {
+        var cards = progress.reviewCards ?? [:]
+        guard cards[id] == nil else { return }
+        cards[id] = ReviewCard()
+        progress.reviewCards = cards
+        saveProgress()
+    }
+
+    func reviewQueue(at now: Date, wrongOnly: Bool) -> [LearningEntry] {
+        StarterContent.entries(language: language).filter { entry in
+            if wrongOnly { return progress.wrongEntryIDs.contains(entry.id) }
+            guard let card = progress.reviewCards?[entry.id] else {
+                return progress.wrongEntryIDs.contains(entry.id)
+            }
+            return card.dueAt <= now
+        }
+    }
+
+    func recordReview(_ id: String, correct: Bool, at now: Date = Date()) {
+        var cards = progress.reviewCards ?? [:]
+        cards[id, default: ReviewCard()].answer(correct: correct, now: now)
+        progress.reviewCards = cards
+        if correct {
+            progress.wrongEntryIDs.remove(id)
+            progress.learnedEntryIDs.insert(id)
+        } else {
+            progress.wrongEntryIDs.insert(id)
+        }
+        progress.lastStudiedAt = now
+        saveProgress()
+    }
+
     private func saveProgress() {
         if let data = try? JSONEncoder().encode(progress) {
             UserDefaults.standard.set(data, forKey: "learning.progress")

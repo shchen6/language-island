@@ -44,6 +44,7 @@
       isa = PBXNativeTarget;
       buildConfigurationList = A10000000000000000000007;
       buildPhases = (
+        A10000000000000000000010 /* Check commercial content */,
         A10000000000000000000008 /* Sources */,
         A10000000000000000000002 /* Frameworks */,
         A10000000000000000000009 /* Resources */,
@@ -91,6 +92,19 @@
     };
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+    A10000000000000000000010 /* Check commercial content */ = {
+      isa = PBXShellScriptBuildPhase;
+      alwaysOutOfDate = 1;
+      buildActionMask = 2147483647;
+      files = ();
+      name = "Check commercial content";
+      runOnlyForDeploymentPostprocessing = 0;
+      shellPath = /bin/sh;
+      shellScript = "set -eu\nif [ \"$CONFIGURATION\" = Debug ] && [ \"$ACTION\" != install ]; then exit 0; fi\nexport PYTHONDONTWRITEBYTECODE=1\n/usr/bin/python3 \"$SRCROOT/../tools/content/check_native_release.py\"\n";
+    };
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
     A10000000000000000000008 /* Sources */ = {
       isa = PBXSourcesBuildPhase;
@@ -124,6 +138,7 @@
     A1000000000000000000000E /* Debug target */ = {
       isa = XCBuildConfiguration;
       buildSettings = {
+        ENABLE_USER_SCRIPT_SANDBOXING = NO;
         GENERATE_INFOPLIST_FILE = YES;
         INFOPLIST_KEY_CFBundleDisplayName = "语言小岛";
         INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于录制并回放你的语言跟读练习，录音仅保存在本机。";
@@ -142,6 +157,7 @@
     A1000000000000000000000F /* Release target */ = {
       isa = XCBuildConfiguration;
       buildSettings = {
+        ENABLE_USER_SCRIPT_SANDBOXING = NO;
         GENERATE_INFOPLIST_FILE = YES;
         INFOPLIST_KEY_CFBundleDisplayName = "语言小岛";
         INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
