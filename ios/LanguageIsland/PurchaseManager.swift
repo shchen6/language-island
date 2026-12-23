@@ -34,7 +34,7 @@ final class PurchaseManager {
 
     init() {
         updatesTask = Task { [weak self] in
-            for await update in Transaction.updates {
+            for await update in StoreKit.Transaction.updates {
                 await self?.process(update)
             }
         }
@@ -64,7 +64,7 @@ final class PurchaseManager {
 
     func refreshEntitlements() async {
         var verified: Set<String> = []
-        for await result in Transaction.currentEntitlements {
+        for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
             if Self.supportedProductIDs.contains(transaction.productID),
                transaction.productType == .nonConsumable,
@@ -114,7 +114,7 @@ final class PurchaseManager {
         }
     }
 
-    private func process(_ result: VerificationResult<Transaction>) async {
+    private func process(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = result else {
             purchaseMessage = "交易验证未通过，暂未解锁。"
             return

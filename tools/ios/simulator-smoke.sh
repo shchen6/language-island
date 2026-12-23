@@ -22,11 +22,18 @@ for runtime, devices in sorted(runtimes.items(), reverse=True):
 sys.exit("No available iPhone simulator")
 PY
 )
-xcrun simctl status_bar "$device" clear 2>/dev/null || true
-xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
-launch=$(xcrun simctl launch "$device" "$bundle_id")
+capture_runtime_log() {
+    xcrun simctl spawn "$device" log show --last 2m --style compact \
+        --predicate 'process == "LanguageIsland" OR eventMessage CONTAINS "com.languageisland.app"' \
+        > "$evidence/runtime.log" 2>&1 || true
+}
+trap capture_runtime_log EXIT
+launch=$(xcrun simctl launch --terminate-running-process "$device" "$bundle_id" 2>&1) || {
+    printf '%s\n' "$launch" | tee "$evidence/launch.txt"
+    exit 1
+}
 printf '%s\n' "$launch" | tee "$evidence/launch.txt"
 pid=${launch##* }
 [[ "$pid" =~ ^[0-9]+$ ]]
