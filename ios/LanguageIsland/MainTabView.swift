@@ -147,7 +147,7 @@ struct PracticeView: View {
 
     private var sample: String {
         if let entry { return entry.original }
-        switch practiceLanguage {
+        return switch practiceLanguage {
         case .cantonese: "你好，今日過得點呀？"
         case .japanese: "こんにちは。今日はどうですか？"
         case .korean: "안녕하세요. 오늘은 어때요?"
