@@ -1,0 +1,228 @@
+{
+  "identifier": "1041701726",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.00",
+      "familyShareable": false,
+      "internalID": "100001",
+      "localizations": [
+        {
+          "description": "完整学习权益",
+          "displayName": "测试 · 三语学习完整版",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.lifetime",
+      "referenceName": "Development com.languageisland.lifetime",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "2.00",
+      "familyShareable": false,
+      "internalID": "100002",
+      "localizations": [
+        {
+          "description": "独立于角色权益的本地 AI 引擎",
+          "displayName": "测试 · 本地 AI 引擎",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.engine",
+      "referenceName": "Development com.languageisland.ai.engine",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100003",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 阿朗 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.y1",
+      "referenceName": "Development com.languageisland.ai.role.y1",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100004",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 阿晴 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.y2",
+      "referenceName": "Development com.languageisland.ai.role.y2",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100005",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 阿杰 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.y3",
+      "referenceName": "Development com.languageisland.ai.role.y3",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100006",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 琪琪 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.y4",
+      "referenceName": "Development com.languageisland.ai.role.y4",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100007",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 小樱 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.j1",
+      "referenceName": "Development com.languageisland.ai.role.j1",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100008",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 悠斗 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.j2",
+      "referenceName": "Development com.languageisland.ai.role.j2",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100009",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 美咲 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.j3",
+      "referenceName": "Development com.languageisland.ai.role.j3",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100010",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 莲 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.j4",
+      "referenceName": "Development com.languageisland.ai.role.j4",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100011",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 智恩 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.k1",
+      "referenceName": "Development com.languageisland.ai.role.k1",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100012",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 俊宇 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.k2",
+      "referenceName": "Development com.languageisland.ai.role.k2",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100013",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 秀妍 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.k3",
+      "referenceName": "Development com.languageisland.ai.role.k3",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.50",
+      "familyShareable": false,
+      "internalID": "100014",
+      "localizations": [
+        {
+          "description": "单个角色权益，另需引擎权益",
+          "displayName": "测试 · 民浩 AI 对话权益",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.languageisland.ai.role.k4",
+      "referenceName": "Development com.languageisland.ai.role.k4",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_storefront": "CHN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

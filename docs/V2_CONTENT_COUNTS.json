@@ -1,0 +1,112 @@
+{
+  "checkedDate": "2026-12-22",
+  "snapshotStats": {
+    "rime-cantonese-words": {
+      "language": "yue",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 101132,
+      "distinctDisplayHeadwords": 101132,
+      "missingReading": 0,
+      "missingChinese": 101132,
+      "sqliteBytes": 53141504
+    },
+    "wordshk-headwords": {
+      "language": "yue",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 54065,
+      "distinctDisplayHeadwords": 54065,
+      "missingReading": 0,
+      "missingChinese": 54065,
+      "sqliteBytes": 26943488
+    },
+    "edrdg-jmdict": {
+      "language": "ja",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 219503,
+      "distinctDisplayHeadwords": 216403,
+      "missingReading": 0,
+      "missingChinese": 219503,
+      "sqliteBytes": 88391680
+    },
+    "kaikki-enwiktionary-ko": {
+      "language": "ko",
+      "category": "dictionary",
+      "level": "unclassified",
+      "review": "draft",
+      "acceptedCommercialEntries": 0,
+      "candidates": 33636,
+      "distinctDisplayHeadwords": 32760,
+      "missingReading": 645,
+      "missingChinese": 33636,
+      "sqliteBytes": 20099072
+    }
+  },
+  "cantoneseOverlappingDisplayHeadwords": 47893,
+  "prototype": [
+    {
+      "language": "yue",
+      "words": 6,
+      "legacyPhrasesOrSentences": 4,
+      "scriptedScenes": 6,
+      "characters": 4,
+      "grammar": 0,
+      "review": "draft"
+    },
+    {
+      "language": "ja",
+      "words": 4,
+      "legacyPhrasesOrSentences": 2,
+      "scriptedScenes": 6,
+      "characters": 4,
+      "grammar": 0,
+      "review": "draft"
+    },
+    {
+      "language": "ko",
+      "words": 4,
+      "legacyPhrasesOrSentences": 2,
+      "scriptedScenes": 6,
+      "characters": 4,
+      "grammar": 0,
+      "review": "draft"
+    }
+  ],
+  "tatoebaSnapshot": {
+    "yue": {
+      "url": "https://downloads.tatoeba.org/exports/per_language/yue/yue_sentences_detailed.tsv.bz2",
+      "sha256": "2e8e74e9bc7bc0704c5f3e124da9bb5a754f827d3a88e3d798b7d8deef143b94",
+      "attributed_candidates": 15845,
+      "authors": 90,
+      "filtered": 5009,
+      "raw_rows": 20854,
+      "approvedTeachingExamples": 0
+    },
+    "jpn": {
+      "url": "https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences_detailed.tsv.bz2",
+      "sha256": "4b4079757844ea2512d8bca1ee2348a8ba01f46cc1a7432b105c5349b4794c04",
+      "attributed_candidates": 148917,
+      "authors": 1457,
+      "filtered": 100109,
+      "raw_rows": 249026,
+      "approvedTeachingExamples": 0
+    },
+    "kor": {
+      "url": "https://downloads.tatoeba.org/exports/per_language/kor/kor_sentences_detailed.tsv.bz2",
+      "sha256": "f1700103f9d787734540cee195c8debf23cf56e6d7ad172c11f040770db0ce65",
+      "attributed_candidates": 15751,
+      "authors": 235,
+      "filtered": 230,
+      "raw_rows": 15981,
+      "approvedTeachingExamples": 0
+    }
+  }
+}

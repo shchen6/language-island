@@ -12,6 +12,7 @@
     <BuildableProductRunnable runnableDebuggingMode="0">
       <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A10000000000000000000006" BuildableName="LanguageIsland.app" BlueprintName="LanguageIsland" ReferencedContainer="container:LanguageIsland.xcodeproj"/>
     </BuildableProductRunnable>
+    <StoreKitConfigurationFileReference identifier="../../Testing/LanguageIsland.storekit"/>
   </LaunchAction>
   <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" savedToolIdentifier="" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">
     <BuildableProductRunnable runnableDebuggingMode="0">

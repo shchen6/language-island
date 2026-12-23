@@ -56,6 +56,20 @@ struct CompanionScene: Identifiable {
             .init(id:0,answer:.init(original:"当然可以，我讲慢啲。",chinese:"当然可以，我说慢一点。"),reply:.init(original:"唔该晒，而家清楚喇。",chinese:"非常感谢，现在清楚了。")),
             .init(id:1,answer:.init(original:"我打几个字俾你睇。",chinese:"我打几个字给你看。"),reply:.init(original:"好呀，咁就最清楚。",chinese:"好啊，这样最清楚。"))]),
 
+        .init(id:"yue-transit",language:.cantonese,title:"交通問路",opening:.init(original:"唔該，去渡輪碼頭要行幾耐呀？",chinese:"请问，走到渡轮码头要多久？"),branches:[
+            .init(id:0,answer:.init(original:"沿住海旁行，五分鐘左右。",chinese:"沿着海边走，五分钟左右。"),reply:.init(original:"好，我沿住海旁行，唔該晒。",chinese:"好，我沿着海边走，谢谢。")),
+            .init(id:1,answer:.init(original:"你要過對面馬路，跟住轉左。",chinese:"你要先过马路，然后左转。"),reply:.init(original:"過馬路再轉左，明白喇。",chinese:"过马路再左转，明白了。"))]),
+
+        .init(id:"yue-family",language:.cantonese,title:"家庭交流",opening:.init(original:"今晚返唔返屋企食飯呀？",chinese:"今晚回家吃饭吗？"),branches:[
+            .init(id:0,answer:.init(original:"返呀，不過會夜少少。",chinese:"回呀，不过会晚一点。"),reply:.init(original:"好，我留啲餸畀你。",chinese:"好，我给你留点菜。")),
+            .init(id:1,answer:.init(original:"今晚唔返喇，你哋食先啦。",chinese:"今晚不回了，你们先吃吧。"),reply:.init(original:"收到，返嚟嗰陣小心啲。",chinese:"知道了，回来时小心一点。"))]),
+        .init(id:"yue-clinic",language:.cantonese,title:"診所就診",opening:.init(original:"你好，我約咗三點睇醫生。",chinese:"你好，我预约了三点看医生。"),branches:[
+            .init(id:0,answer:.init(original:"你好，請問你點稱呼？",chinese:"你好，请问怎么称呼？"),reply:.init(original:"我姓陳，唔該。",chinese:"我姓陈，谢谢。")),
+            .init(id:1,answer:.init(original:"好，請坐低等一陣。",chinese:"好，请坐下等一会儿。"),reply:.init(original:"唔該，係咪喺呢度等呀？",chinese:"谢谢，是在这里等吗？"))]),
+        .init(id:"yue-hotel",language:.cantonese,title:"旅遊住宿",opening:.init(original:"你好，我訂咗房，想辦入住。",chinese:"你好，我订了房，想办理入住。"),branches:[
+            .init(id:0,answer:.init(original:"好，請問訂房用咗咩名？",chinese:"好的，请问是用什么名字预订的？"),reply:.init(original:"用陳小姐個名訂嘅。",chinese:"用的是陈小姐的名字。")),
+            .init(id:1,answer:.init(original:"間房未執好，可以先放低行李。",chinese:"房间还没收拾好，可以先寄存行李。"),reply:.init(original:"好呀，行李可以擺喺邊度？",chinese:"好啊，行李可以放在哪里？"))]),
+
         .init(id:"ja-chat",language:.japanese,title:"朋友闲聊",opening:.init(original:"今日はどうだった？",chinese:"今天过得怎么样？"),branches:[
             .init(id:0,answer:.init(original:"忙しかったけど、楽しかったよ。",chinese:"虽然很忙，但很开心。"),reply:.init(original:"それはよかったね。",chinese:"那真是太好了。")),
             .init(id:1,answer:.init(original:"ちょっと疲れた。",chinese:"有点累。"),reply:.init(original:"無理しないで、ゆっくり休んでね。",chinese:"别勉强自己，好好休息。"))]),
@@ -102,7 +116,8 @@ struct CompanionGallery: View {
             VStack(alignment:.leading,spacing:16) {
                 LanguagePicker()
                 Text("选择口语伙伴").font(.title2.bold())
-                Text("离线情景陪练 · 预设互动对话").font(.caption).foregroundStyle(.secondary)
+                Text("预设练习 · 离线情景对话").font(.caption).foregroundStyle(.secondary)
+                Text("本地 AI 对话仍在设备和语言质量验证阶段。").font(.footnote).foregroundStyle(.secondary)
                 LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:12) {
                     ForEach(Companion.all.filter{$0.language == learning.language}) { person in
                         NavigationLink {

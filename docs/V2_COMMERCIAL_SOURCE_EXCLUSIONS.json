@@ -1,0 +1,22 @@
+{
+  "rime-cantonese-words": {
+    "status": "excluded",
+    "candidate_records": 101132,
+    "reason": "具体文件与上游原始权利链未核清；映射库 ODbL 另行审核。"
+  },
+  "wordshk-headwords": {
+    "status": "excluded",
+    "candidate_records": 54065,
+    "reason": "公有领域声明限于该公开表词头及读音，尚无纳入正式包的专业审校和权利签核。"
+  },
+  "edrdg-jmdict": {
+    "status": "excluded",
+    "candidate_records": 219503,
+    "reason": "CC BY-SA 4.0 按现行专项审核政策暂不进入 Release。"
+  },
+  "kaikki-enwiktionary-ko": {
+    "status": "excluded",
+    "candidate_records": 33636,
+    "reason": "精确快照贡献者权利链、署名及相同方式共享义务尚未核实。"
+  }
+}

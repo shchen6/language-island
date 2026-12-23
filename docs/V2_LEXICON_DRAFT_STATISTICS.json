@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "wordshk-headwords": {
+      "language": "yue",
+      "raw": 62718,
+      "filtered": 8653,
+      "folded_or_duplicate": 0,
+      "distinct_headwords": 54065,
+      "deduplicated_records": 54065,
+      "reviewed": 0,
+      "commercially_approved": 0,
+      "original": 0,
+      "pending_review": 54065,
+      "excluded_from_release": 54065,
+      "missing_chinese": 54065,
+      "source_sha256": "3b5af754a929bdab3abe73b6222804555752f94d72dd4b100a5a67e1d4418acb",
+      "export_sha256": "f3f12e8ef62d78de02592e9662a8fc50bf7205df4a87570bab20dd087a455c76"
+    },
+    "rime-cantonese-words": {
+      "language": "yue",
+      "raw": 103077,
+      "filtered": 696,
+      "folded_or_duplicate": 1249,
+      "distinct_headwords": 101132,
+      "deduplicated_records": 101132,
+      "reviewed": 0,
+      "commercially_approved": 0,
+      "original": 0,
+      "pending_review": 101132,
+      "excluded_from_release": 101132,
+      "missing_chinese": 101132,
+      "source_sha256": "54d174ad2bb997e4a678b7b076b84e4dc5914481b32467cdea3b43e88b7d5474",
+      "export_sha256": "18c624723285ac8d0e88d1e759f578b5815a027314d0f44d965d5fca627084fc"
+    },
+    "edrdg-jmdict": {
+      "language": "ja",
+      "raw": 219549,
+      "filtered": 46,
+      "folded_or_duplicate": 0,
+      "distinct_headwords": 216396,
+      "deduplicated_records": 219503,
+      "reviewed": 0,
+      "commercially_approved": 0,
+      "original": 0,
+      "pending_review": 219503,
+      "excluded_from_release": 219503,
+      "missing_chinese": 219503,
+      "source_sha256": "ae632b5c0746ff11153571f953114b2256cdac8ee368ac9125dc759d2775c44e",
+      "export_sha256": "a711061f4c9604530cff0e8c2334bd27b8926f87073a82a6d8b33715a881bcc2"
+    },
+    "kaikki-enwiktionary-ko": {
+      "language": "ko",
+      "raw": 64457,
+      "filtered": 27387,
+      "folded_or_duplicate": 3434,
+      "distinct_headwords": 32760,
+      "deduplicated_records": 33636,
+      "reviewed": 0,
+      "commercially_approved": 0,
+      "original": 0,
+      "pending_review": 33636,
+      "excluded_from_release": 33636,
+      "missing_chinese": 33636,
+      "source_sha256": "c160b1dadd49b14109c2c1a29a616cc44064a738f91d2b98c1cdf457b90fde7f",
+      "export_sha256": "0a8521448ec360345a7558780b11d161f219626baadee11ca0e30cfecddd67d3"
+    }
+  },
+  "yue_cross_source_headword_overlap": 47893
+}
