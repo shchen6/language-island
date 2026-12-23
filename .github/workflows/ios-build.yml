@@ -1,10 +1,18 @@
 name: iOS Build
 on:
-  push:
-    branches: [ios-native-foundation, ios-v2-offline-ai]
   pull_request:
     branches: [ios-native-foundation]
   workflow_dispatch:
+    inputs:
+      inference:
+        description: Also compile the optional inference package
+        type: boolean
+        default: false
+concurrency:
+  group: ios-build-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -13,19 +21,28 @@ jobs:
       - name: Validate content pack tooling
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/content -v
   build:
+    needs: content
     runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode version
-        run: xcodebuild -version
-      - name: List project schemes
-        run: xcodebuild -list -project ios/LanguageIsland.xcodeproj
+      - run: xcodebuild -version
       - name: Build iOS Simulator
-        run: xcodebuild -project ios/LanguageIsland.xcodeproj -scheme LanguageIsland -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
-  inference:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Compile pinned inference package for iOS Simulator
+        run: |
+          set -o pipefail
+          mkdir -p ios-ci
+          xcodebuild -project ios/LanguageIsland.xcodeproj -scheme LanguageIsland \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/land-build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ios-ci/build.log
+      - name: Install and smoke test on iPhone Simulator
+        run: bash tools/ios/simulator-smoke.sh "$RUNNER_TEMP/land-build/Build/Products/Debug-iphonesimulator/LanguageIsland.app" ios-ci
+      - name: Compile optional inference package
+        if: inputs.inference == true
         run: xcodebuild -scheme IslandLlama -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
         working-directory: ios/LocalInference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator-evidence
+          path: ios-ci/
+          retention-days: 7
