@@ -1,0 +1,18 @@
+{
+  "source_sha256": "3b5af754a929bdab3abe73b6222804555752f94d72dd4b100a5a67e1d4418acb",
+  "headwords_automatically_checked": 54065,
+  "flags_can_overlap": {
+    "has_multiple_readings": 2510,
+    "traditional_simplified_change": 33482,
+    "jyutping_needs_review": 401,
+    "possible_duplicate_headword": 996,
+    "possible_hong_kong_variant": 177,
+    "syllable_count_needs_review": 2
+  },
+  "professional_reviewed": 0,
+  "teaching_drafts": 12,
+  "teaching_excluded_by_withdrawal": 0,
+  "teaching_pending_review": 12,
+  "commercially_approved": 0,
+  "withdrawn_sources": []
+}
