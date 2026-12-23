@@ -30,7 +30,7 @@ final class PurchaseManager {
     private(set) var isPurchasing = false
     private(set) var isRestoring = false
     private(set) var purchaseMessage: String?
-    private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored nonisolated(unsafe) private var updatesTask: Task<Void, Never>?
 
     init() {
         updatesTask = Task { [weak self] in
