@@ -56,6 +56,10 @@ struct CompanionScene: Identifiable {
             .init(id:0,answer:.init(original:"当然可以，我讲慢啲。",chinese:"当然可以，我说慢一点。"),reply:.init(original:"唔该晒，而家清楚喇。",chinese:"非常感谢，现在清楚了。")),
             .init(id:1,answer:.init(original:"我打几个字俾你睇。",chinese:"我打几个字给你看。"),reply:.init(original:"好呀，咁就最清楚。",chinese:"好啊，这样最清楚。"))]),
 
+        .init(id:"yue-transit",language:.cantonese,title:"交通問路",opening:.init(original:"唔該，去渡輪碼頭要行幾耐呀？",chinese:"请问，走到渡轮码头要多久？"),branches:[
+            .init(id:0,answer:.init(original:"沿住海旁行，五分鐘左右。",chinese:"沿着海边走，五分钟左右。"),reply:.init(original:"好，我沿住海旁行，唔該晒。",chinese:"好，我沿着海边走，谢谢。")),
+            .init(id:1,answer:.init(original:"你要過對面馬路，跟住轉左。",chinese:"你要先过马路，然后左转。"),reply:.init(original:"過馬路再轉左，明白喇。",chinese:"过马路再左转，明白了。"))]),
+
         .init(id:"ja-chat",language:.japanese,title:"朋友闲聊",opening:.init(original:"今日はどうだった？",chinese:"今天过得怎么样？"),branches:[
             .init(id:0,answer:.init(original:"忙しかったけど、楽しかったよ。",chinese:"虽然很忙，但很开心。"),reply:.init(original:"それはよかったね。",chinese:"那真是太好了。")),
             .init(id:1,answer:.init(original:"ちょっと疲れた。",chinese:"有点累。"),reply:.init(original:"無理しないで、ゆっくり休んでね。",chinese:"别勉强自己，好好休息。"))]),

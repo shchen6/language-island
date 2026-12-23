@@ -2,14 +2,15 @@ import AVFoundation
 import SwiftUI
 
 struct MainTabView: View {
+    @Environment(\.colorScheme) private var scheme
     @Environment(LearningStore.self) private var learning
     var body: some View {
         TabView(selection: Binding(get: { learning.selectedTab }, set: { learning.selectedTab = $0 })) {
             HomeView().tabItem { Label("首页", systemImage: "house") }.tag(AppTab.home)
-            LibraryView().tabItem { Label("词库", systemImage: "books.vertical") }.tag(AppTab.library)
-            PracticeView().tabItem { Label("练习", systemImage: "headphones") }.tag(AppTab.practice)
-            NavigationStack { CompanionGallery() }
-                .tabItem { Label("角色陪练", systemImage: "person.2") }.tag(AppTab.companion)
+            LibraryView().tabItem { Label("词汇", systemImage: "books.vertical") }.tag(AppTab.library)
+            DialogueView().tabItem { Label("对话", systemImage: "bubble.left.and.bubble.right") }.tag(AppTab.companion)
+            NavigationStack { PracticeView() }
+                .tabItem { Label("跟读", systemImage: "headphones") }.tag(AppTab.practice)
             ProfileView().tabItem { Label("我的", systemImage: "person.crop.circle") }.tag(AppTab.mine)
         }
         #if DEBUG
@@ -21,7 +22,7 @@ struct MainTabView: View {
                 .background(.thinMaterial)
         }
         #endif
-        .tint(Color(red: 0.13, green: 0.48, blue: 0.34))
+        .tint(scheme == .dark ? IslandTheme.mint : IslandTheme.green)
     }
 }
 
@@ -42,27 +43,82 @@ struct LanguagePicker: View {
 }
 
 struct HomeView: View {
+    @Environment(PurchaseManager.self) private var purchases
+    @Environment(LearningStore.self) private var learning
+    @Environment(\.colorScheme) private var scheme
+
+    private var entries: [LearningEntry] {
+        EditionContent.entries(hasLifetime: purchases.hasLifetimeAccess)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("香港粤语").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                         Text("语言小岛").font(.largeTitle.bold())
-                        Text("每天一点点，开口自然说。").foregroundStyle(.secondary)
                     }
-                    LanguagePicker()
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("今天想学什么？").font(.title3.bold())
-                        NavigationLink { CourseView() } label: { HomeActionCard(title: "零基础路线", subtitle: "从发音、词句到情景对话", symbol: "book.closed") }
-                        NavigationLink { LibraryView() } label: { HomeActionCard(title: "词汇与完整句子", subtitle: "按主题学习，随时听发音", symbol: "character.book.closed") }
-                        NavigationLink { CompanionGallery() } label: { HomeActionCard(title: "角色口语陪练", subtitle: "选择伙伴，离线互动", symbol: "person.2") }
-                        NavigationLink { DialogueView() } label: { HomeActionCard(title: "生活情景对话", subtitle: "学习真实日常交流", symbol: "bubble.left.and.bubble.right") }
-                        NavigationLink { PracticeView() } label: { HomeActionCard(title: "听读跟练", subtitle: "听一句、读一句、录音回放", symbol: "headphones") }
+                    IslandArt(name: "hk-harbour", height: 184)
+                    VStack(alignment: .leading, spacing: 9) {
+                        Text("今日学习").font(.headline)
+                        Text("\(learning.todayCount) / \(learning.dailyGoal) 条").font(.subheadline.monospacedDigit())
+                        ProgressView(value: Double(min(learning.todayCount, learning.dailyGoal)), total: Double(learning.dailyGoal))
                     }
-                    Text("粤语主修 · 日语 · 韩语").font(.footnote).foregroundStyle(.secondary)
-                }.padding()
-            }.navigationBarHidden(true)
+                    .padding(16)
+                    .background(IslandTheme.mint.opacity(scheme == .dark ? 0.19 : 0.85), in: RoundedRectangle(cornerRadius: 18))
+                    if let previous = learning.progress.recentEntryIDs?.first,
+                       let entry = entries.first(where: { $0.id == previous }) {
+                        NavigationLink("继续学习 · \(entry.original)") { LearningEntryDetail(entry: entry) }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    recommendations
+                    NavigationLink {
+                        CourseView()
+                    } label: {
+                        HomeActionCard(title: "城市生活课程", subtitle: "从发音到日常对话", symbol: "book.closed")
+                    }.buttonStyle(.plain)
+                    HStack {
+                        quickLink("词汇", "books.vertical", .library)
+                        quickLink("对话", "bubble.left.and.bubble.right", .companion)
+                        quickLink("跟读", "headphones", .practice)
+                    }
+                }
+                .padding(.horizontal, 18).padding(.vertical, 12)
+            }
+            .background(scheme == .dark ? Color(uiColor: .systemBackground) : IslandTheme.cream)
+            .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    private var recommendations: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("今日推荐").font(.title3.bold())
+            ForEach([LearningContentKind.word, .phrase], id: \.self) { kind in
+                let choices = entries.filter { $0.kind == kind }
+                let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
+                if !choices.isEmpty {
+                    let entry = choices[day % choices.count]
+                    NavigationLink {
+                        LearningEntryDetail(entry: entry)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(entry.original).font(.headline)
+                            Text(entry.pronunciation).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                    }.buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func quickLink(_ title: String, _ icon: String, _ tab: AppTab) -> some View {
+        Button { learning.selectedTab = tab } label: {
+            Label(title, systemImage: icon).labelStyle(.titleAndIcon).frame(maxWidth: .infinity)
+        }.buttonStyle(.bordered)
     }
 }
 
@@ -84,15 +140,16 @@ struct HomeActionCard: View {
 }
 
 struct CourseView: View {
+    @Environment(PurchaseManager.self) private var purchases
     @Environment(LearningStore.self) private var learning
     private var entries: [LearningEntry] {
-        StarterContent.entries(language: learning.language)
+        EditionContent.entries(hasLifetime: purchases.hasLifetimeAccess)
     }
 
     var body: some View {
         List {
             Section {
-                LanguagePicker().listRowInsets(EdgeInsets())
+                IslandArt(name: "hk-course", height: 160).listRowInsets(EdgeInsets())
             }
             Section("第一级 · 发音与词汇") {
                 NavigationLink {
@@ -106,8 +163,7 @@ struct CourseView: View {
                 courseEntries(kind: .phrase)
             }
             Section("第三级 · 生活情景") {
-                NavigationLink("生活情景对话") { DialogueView() }
-                NavigationLink("选择口语陪练伙伴") { CompanionGallery() }
+                NavigationLink("生活情景对话") { DialogueList() }
             }
             Section("学习说明") {
                 Label("每条内容提供原文、中文和发音提示",systemImage:"text.book.closed")
@@ -134,6 +190,7 @@ struct CourseView: View {
 }
 
 struct PracticeView: View {
+    @Environment(PurchaseManager.self) private var purchases
     @Environment(LearningStore.self) private var learning
     @State private var speech = SpeechService()
     @State private var recorder = PracticeRecorder()
@@ -153,46 +210,79 @@ struct PracticeView: View {
         case .korean: "안녕하세요. 오늘은 어때요?"
         }
     }
+    @State private var loops = false
+    @State private var slow = false
+    @State private var selected: LearningEntry?
+    private var current: LearningEntry? {
+        if let choice = entry ?? selected { return choice }
+        #if DEBUG
+        return nil
+        #else
+        return EditionContent.entries(kind: .phrase, hasLifetime: purchases.hasLifetimeAccess).first
+        #endif
+    }
+
+    private var hasPracticeText: Bool {
+        #if DEBUG
+        true
+        #else
+        current != nil
+        #endif
+    }
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing:20) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                IslandArt(name: "hk-speaking", height: 142)
                 if entry == nil {
-                    LanguagePicker()
+                    Picker("跟读句子", selection: $selected) {
+                        Text("问候练习").tag(Optional<LearningEntry>.none)
+                        ForEach(EditionContent.entries(kind: .phrase, hasLifetime: purchases.hasLifetimeAccess)) { phrase in
+                            Text(phrase.original).tag(Optional(phrase))
+                        }
+                    }
                 }
-                Text("听读跟练").font(.largeTitle.bold())
-                Text(sample).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
-                Text("先听标准发音，再录下自己的朗读").foregroundStyle(.secondary)
-                HStack {
-                    Button { recorder.stopPlayback(); speech.speak(sample,language:practiceLanguage,rate:AVSpeechUtteranceDefaultSpeechRate) } label: {
-                        Label("正常播放",systemImage:"speaker.wave.2.fill")
-                    }.buttonStyle(.borderedProminent)
-                    Button { recorder.stopPlayback(); speech.speak(sample,language:practiceLanguage,rate:AVSpeechUtteranceMinimumSpeechRate) } label: {
-                        Label("慢速播放",systemImage:"tortoise")
-                    }.buttonStyle(.bordered)
-                }.disabled(recorder.isRecording)
-                NavigationLink("到期复习") { ReviewSessionView(wrongOnly: false) }
-                NavigationLink("错题复习") { ReviewSessionView(wrongOnly: true) }
+                if hasPracticeText {
+                    Text(current?.original ?? sample).font(.title2.bold())
+                    Text(current?.pronunciation ?? "nei5 hou2, gam1 jat6 gwo3 dak1 dim2 aa3?").font(.subheadline)
+                } else {
+                    Text("暂无已审校的跟读内容").font(.headline)
+                }
+                Text("粤拼尾数 1–6 标示声调。").font(.footnote).foregroundStyle(.secondary)
+                Toggle("慢速播放", isOn: $slow)
+                Toggle("单句循环", isOn: $loops)
+                Button(speech.isSpeaking ? "停止播放" : "播放示范",
+                       systemImage: speech.isSpeaking ? "stop.fill" : "speaker.wave.2") {
+                    if speech.isSpeaking {
+                        speech.stop()
+                    } else {
+                        recorder.stopPlayback()
+                        speech.speak([current?.original ?? sample], language: practiceLanguage,
+                                     rate: slow ? 0.3 : AVSpeechUtteranceDefaultSpeechRate, repeats: loops)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(recorder.isRecording || !hasPracticeText)
                 Divider()
                 Text("我的跟读").font(.headline)
-                if recorder.isRecording {
-                    Button { recorder.stop() } label: { Label("停止录音",systemImage:"stop.circle.fill") }
-                        .buttonStyle(.borderedProminent).tint(.red)
-                } else {
-                    Button { speech.stop(); recorder.start() } label: { Label("开始录音",systemImage:"mic.circle.fill") }
-                        .buttonStyle(.borderedProminent)
-                }
+                Button(recorder.isRecording ? "停止录音" : "开始录音",
+                       systemImage: recorder.isRecording ? "stop.circle.fill" : "mic.circle.fill") {
+                    if recorder.isRecording { recorder.stop() }
+                    else { speech.stop(); recorder.start() }
+                }.buttonStyle(.borderedProminent).disabled(!hasPracticeText)
                 HStack {
-                    Button { speech.stop(); recorder.play() } label: { Label("回放录音",systemImage:"play.circle") }
-                        .disabled(!recorder.hasRecording || recorder.isRecording)
-                    Button(role:.destructive) { recorder.delete() } label: { Label("删除录音",systemImage:"trash") }
-                        .disabled(!recorder.hasRecording)
-                }.buttonStyle(.bordered)
+                    Button("回放录音", systemImage: "play.circle") { speech.stop(); recorder.play() }
+                    Button("删除录音", systemImage: "trash", role: .destructive) { recorder.delete() }
+                }.buttonStyle(.bordered).disabled(!recorder.hasRecording || recorder.isRecording)
                 Text(recorder.status).font(.footnote).foregroundStyle(.secondary)
-                if !speech.status.isEmpty { Text(speech.status).font(.footnote).foregroundStyle(.orange).multilineTextAlignment(.center) }
-                Text("录音只保存在本机，不会上传。").font(.caption).foregroundStyle(.secondary)
-                Spacer()
-            }.padding().navigationTitle("练习")
-        }
+                if !speech.status.isEmpty { Text(speech.status).font(.footnote).foregroundStyle(.secondary) }
+                NavigationLink("到期复习") { ReviewSessionView(wrongOnly: false) }
+                NavigationLink("错题复习") { ReviewSessionView(wrongOnly: true) }
+            }.padding()
+        }.navigationTitle("跟读")
+        .onChange(of: selected) { stopPracticeAudio() }
+        .onChange(of: loops) { speech.stop() }
+        .onChange(of: slow) { speech.stop() }
         .onChange(of: learning.language) { stopPracticeAudio() }
         .onDisappear { stopPracticeAudio() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notification in
@@ -211,44 +301,87 @@ struct PracticeView: View {
 
 struct LibraryView: View {
     @Environment(LearningStore.self) private var learning
+    @Environment(PurchaseManager.self) private var purchases
     @State private var kind: LearningContentKind
-    init(initialKind: LearningContentKind = .word) { _kind = State(initialValue: initialKind) }
     @State private var search = ""
+    @State private var category = ""
+    @State private var filter: Filter = .all
+
+    enum Filter: String, CaseIterable {
+        case all = "全部"
+        case favorite = "收藏"
+        case history = "历史"
+    }
+
+    init(initialKind: LearningContentKind = .word) {
+        _kind = State(initialValue: initialKind)
+    }
+
+    private var entries: [LearningEntry] {
+        EditionContent.entries(kind: kind, hasLifetime: purchases.hasLifetimeAccess)
+    }
+
+    private var categories: [String] { Array(Set(entries.map(\.category))).sorted() }
 
     private var filtered: [LearningEntry] {
-        StarterContent.entries(language: learning.language, kind: kind).filter {
-            let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-            return query.isEmpty || [$0.original, $0.chinese, $0.pronunciation].contains {
-                $0.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
-                    .contains(query.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil))
-            }
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        let indexed = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
+        let candidates: [LearningEntry]
+        switch filter {
+        case .all: candidates = entries
+        case .favorite: candidates = entries.filter { learning.progress.favoriteEntryIDs.contains($0.id) }
+        case .history: candidates = (learning.progress.recentEntryIDs ?? []).compactMap { indexed[$0] }
+        }
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .widthInsensitive]
+        let foldedQuery = query.folding(options: options, locale: nil)
+        return candidates.filter { entry in
+            (category.isEmpty || entry.category == category) &&
+            (query.isEmpty || [entry.original, entry.chinese, entry.pronunciation].contains {
+                $0.folding(options: options, locale: nil).contains(foldedQuery)
+            })
         }
     }
+
     var body: some View {
         NavigationStack {
-            VStack(spacing:12) {
-                LanguagePicker().padding(.horizontal)
-                Picker("内容类型", selection:$kind) {
-                    Text("词汇").tag(LearningContentKind.word)
-                    Text("句子").tag(LearningContentKind.phrase)
-                }.pickerStyle(.segmented).padding(.horizontal)
-                TextField("搜索原文、中文或读音",text:$search).textFieldStyle(.roundedBorder).padding(.horizontal)
-                if filtered.isEmpty {
-                    ContentUnavailableView("暂时没有匹配内容",systemImage:"magnifyingglass")
-                } else {
-                    List(filtered) { entry in
-                        NavigationLink {
-                            LearningEntryDetail(entry:entry)
-                        } label: {
-                            VStack(alignment:.leading,spacing:5) {
-                                Text(entry.original).font(.headline)
-                                Text(entry.chinese).font(.subheadline).foregroundStyle(.secondary)
-                                Text(entry.pronunciation).font(.caption).foregroundStyle(.secondary)
-                            }.padding(.vertical,4)
-                        }
-                    }.listStyle(.plain)
+            List {
+                IslandArt(name: "hk-street", height: 122).listRowInsets(EdgeInsets())
+                Section {
+                    Picker("内容类型", selection: $kind) {
+                        Text("词汇").tag(LearningContentKind.word)
+                        Text("句子").tag(LearningContentKind.phrase)
+                    }.pickerStyle(.segmented)
+                    Picker("范围", selection: $filter) {
+                        ForEach(Filter.allCases, id: \.self) { value in Text(value.rawValue).tag(value) }
+                    }.pickerStyle(.segmented)
+                    Picker("分类", selection: $category) {
+                        Text("所有分类").tag("")
+                        ForEach(categories, id: \.self) { value in Text(value).tag(value) }
+                    }
                 }
-            }.navigationTitle("词汇与句子")
+                if filtered.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        IslandArt(name: "hk-study", height: 110)
+                        Text("暂时没有匹配内容").font(.headline)
+                        Button("清除筛选") { search = ""; category = ""; filter = .all }
+                    }
+                } else {
+                    ForEach(filtered) { entry in
+                        NavigationLink {
+                            LearningEntryDetail(entry: entry)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(entry.original).font(.headline)
+                                Text(entry.pronunciation).font(.subheadline).foregroundStyle(.secondary)
+                                Text(entry.chinese).font(.caption)
+                            }.padding(.vertical, 3)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("粤语词汇")
+            .searchable(text: $search, prompt: "粤语、粤拼或普通话释义")
+            .onChange(of: kind) { category = "" }
         }
     }
 }
@@ -284,46 +417,176 @@ struct LearningEntryDetail: View {
             Button("标记已学习") { learning.markLearned(entry.id) }.buttonStyle(.bordered)
             Spacer()
         }.padding().navigationTitle("学习内容").navigationBarTitleDisplayMode(.inline)
+        .onAppear { learning.visit(entry.id) }
         .onDisappear { speech.stop() }
     }
 }
 
 struct DialogueView: View {
-    @Environment(LearningStore.self) private var learning
     var body: some View {
         NavigationStack {
-            VStack(spacing:12) {
-                LanguagePicker().padding(.horizontal)
-                List(CompanionScene.samples.filter{$0.language == learning.language}) { scene in
-                    NavigationLink {
-                        CompanionChat(person: Companion.all.first{$0.language == learning.language}!,scene:scene)
-                    } label: {
-                        VStack(alignment:.leading,spacing:5) {
-                            Text(scene.title).font(.headline)
-                            Text(scene.opening.original).foregroundStyle(.secondary)
-                            Text(scene.opening.chinese).font(.caption).foregroundStyle(.secondary)
-                        }.padding(.vertical,4)
-                    }
-                }.listStyle(.plain)
-            }.navigationTitle("情景对话")
+            DialogueList()
         }
     }
 }
 
+struct DialogueList: View {
+    private var scenes: [CompanionScene] {
+        #if DEBUG
+        CompanionScene.samples.filter { $0.language == .cantonese }
+        #else
+        []
+        #endif
+    }
+
+    var body: some View {
+        List(scenes) { scene in
+            NavigationLink {
+                IslandDialogueDetail(scene: scene)
+            } label: {
+                HStack(spacing: 12) {
+                    IslandArt(name: scene.islandArtwork, height: 64).frame(width: 84)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(scene.title).font(.headline)
+                        Text(scene.opening.original).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }.padding(.vertical, 5)
+            }
+        }
+        .overlay {
+            if scenes.isEmpty { ContentUnavailableView("暂无已审校对话", systemImage: "bubble.left.and.bubble.right") }
+        }
+        .navigationTitle("情景对话")
+    }
+}
+
+private extension CompanionScene {
+    var islandArtwork: String {
+        switch id {
+        case "yue-food": "hk-cafe"
+        case "yue-shop": "hk-market"
+        case "yue-transit": "hk-transit"
+        default: "hk-chat"
+        }
+    }
+}
+
+struct IslandDialogueDetail: View {
+    let scene: CompanionScene
+    @State private var speech = SpeechService()
+    @State private var branch = 0
+    @State private var showsTranslation = true
+
+    private var lines: [CompanionLine] {
+        let selection = scene.branches[branch]
+        return [scene.opening, selection.answer, selection.reply]
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                IslandArt(name: scene.islandArtwork, height: 164)
+                Picker("练习版本", selection: $branch) {
+                    ForEach(scene.branches.indices, id: \.self) { index in
+                        Text("版本 \(index + 1)").tag(index)
+                    }
+                }.pickerStyle(.segmented)
+                Toggle("显示普通话翻译", isOn: $showsTranslation)
+                HStack {
+                    Button(speech.isSpeaking ? "停止播放" : "轮流播放整段",
+                           systemImage: speech.isSpeaking ? "stop.fill" : "speaker.wave.2") {
+                        if speech.isSpeaking { speech.stop() }
+                        else { speech.speak(lines.map(\.original), language: .cantonese) }
+                    }.buttonStyle(.borderedProminent)
+                }
+                ForEach(lines.indices, id: \.self) { index in
+                    let line = lines[index]
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text(index == 1 ? "角色 B" : "角色 A")
+                            .font(.caption.bold()).foregroundStyle(.secondary)
+                        Text(line.original).font(.title3.bold())
+                        if showsTranslation { Text(line.chinese).foregroundStyle(.secondary) }
+                        HStack {
+                            Button("重播") { speech.speak(line.original, language: .cantonese) }
+                            NavigationLink("跟读") {
+                                PracticeView(entry: LearningEntry(
+                                    id: "\(scene.id)-\(branch)-\(index)", language: .cantonese,
+                                    kind: .dialogue, category: scene.title, original: line.original,
+                                    pronunciation: "这句的粤拼待审校", chinese: line.chinese, isFreeSample: true
+                                ))
+                            }
+                        }.buttonStyle(.bordered)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+                }
+                if !speech.status.isEmpty { Text(speech.status).font(.footnote).foregroundStyle(.secondary) }
+            }.padding()
+        }
+        .navigationTitle(scene.title)
+        .onChange(of: branch) { speech.stop() }
+        .onDisappear { speech.stop() }
+    }
+}
+
 struct ProfileView: View {
+    @Environment(LearningStore.self) private var learning
     @Environment(PurchaseManager.self) private var purchases
     var body: some View {
         NavigationStack {
             List {
-                Section("完整版") {
-                    if purchases.hasLifetimeAccess { Label("终身完整版已解锁", systemImage: "checkmark.seal.fill") }
-                    else { NavigationLink("解锁终身完整版") { LifetimePaywall() } }
-                    Button("恢复购买") { Task { await purchases.restorePurchases() } }
+                Section("学习记录") {
+                    LabeledContent("今日已学", value: "\(learning.todayCount) 条")
+                    Picker("每日目标", selection: Binding(
+                        get: { learning.dailyGoal }, set: { learning.dailyGoal = $0 }
+                    )) {
+                        ForEach([3, 5, 10, 15], id: \.self) { goal in
+                            Text("\(goal) 条").tag(goal)
+                        }
+                    }
+                    NavigationLink("收藏词汇") { SavedLearningEntries() }
+                    NavigationLink("每日学习记录") {
+                        List {
+                            let days = learning.progress.dailyStudy ?? [:]
+                            ForEach(days.keys.sorted(by: >), id: \.self) { date in
+                                LabeledContent(date.formatted(date: .abbreviated, time: .omitted),
+                                               value: "\(days[date]?.count ?? 0) 条")
+                            }
+                            if days.isEmpty { Text("开始学习后在这里查看记录。") }
+                        }.navigationTitle("每日学习记录")
+                    }
+                    NavigationLink("错题复习") { ReviewSessionView(wrongOnly: true) }
                 }
-                Section("设置") {
+                Section("终身完整版") {
+                    if purchases.hasLifetimeAccess {
+                        Label("终身权益已恢复", systemImage: "checkmark.seal.fill")
+                    } else if EditionContent.hasApprovedPaidEntries {
+                        NavigationLink("解锁终身完整版") { LifetimePaywall() }
+                    } else {
+                        Text("完整版内容正在审校，暂未开放购买。")
+                    }
+                    Button("恢复购买") { Task { await purchases.restorePurchases() } }
+                        .disabled(purchases.isRestoring)
+                    if let message = purchases.purchaseMessage {
+                        Text(message).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Section("关于") {
                     NavigationLink("数据来源与版权") { ContentCreditsView() }
-                    Label("离线优先", systemImage: "wifi.slash")
-                    Label("无需注册账号", systemImage: "person.crop.circle.badge.checkmark")
+                    NavigationLink("隐私") {
+                        List {
+                            Text("学习记录、收藏和跟读录音保存在设备上。")
+                            Text("录音时才请求麦克风权限。App 不上传跟读录音。")
+                            Text("购买和恢复由 App Store 处理。")
+                        }.navigationTitle("隐私")
+                    }
+                    NavigationLink("关于语言小岛") {
+                        List {
+                            Text("语言小岛 · 粤语学习版")
+                            Text("香港粤语 · 离线学习")
+                        }.navigationTitle("关于语言小岛")
+                    }
                 }
             }.navigationTitle("我的")
         }
@@ -331,7 +594,28 @@ struct ProfileView: View {
 }
 
 
+private struct SavedLearningEntries: View {
+    @Environment(LearningStore.self) private var learning
+    @Environment(PurchaseManager.self) private var purchases
+    private var items: [LearningEntry] {
+        EditionContent.entries(hasLifetime: purchases.hasLifetimeAccess)
+            .filter { learning.progress.favoriteEntryIDs.contains($0.id) }
+    }
+
+    var body: some View {
+        List(items) { entry in
+            NavigationLink(entry.original) { LearningEntryDetail(entry: entry) }
+        }
+        .overlay {
+            if items.isEmpty { ContentUnavailableView("还没有收藏词汇", systemImage: "star") }
+        }
+        .navigationTitle("收藏词汇")
+    }
+}
+
+
 struct ReviewSessionView: View {
+    @Environment(PurchaseManager.self) private var purchases
     @Environment(LearningStore.self) private var learning
     let wrongOnly: Bool
     @State private var entries: [LearningEntry] = []
@@ -362,6 +646,7 @@ struct ReviewSessionView: View {
                     Text("第 \(index + 1) / \(entries.count) 张")
                 }
             } else {
+                IslandArt(name: "hk-study", height: 135)
                 ContentUnavailableView(
                     index == 0 ? "当前没有待复习词句" : "本轮复习已完成",
                     systemImage: "checkmark.circle",
@@ -376,7 +661,7 @@ struct ReviewSessionView: View {
         .onDisappear { speech.stop() }
         .onAppear {
             if index == 0 && entries.isEmpty {
-                entries = learning.reviewQueue(at: Date(), wrongOnly: wrongOnly)
+                entries = learning.reviewQueue(at: Date(), wrongOnly: wrongOnly, hasLifetime: purchases.hasLifetimeAccess)
             }
         }
     }

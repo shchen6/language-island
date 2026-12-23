@@ -41,3 +41,12 @@ sleep 4
 xcrun simctl io "$device" screenshot "$evidence/home.png"
 kill -0 "$pid"
 printf 'App remained running after launch and screenshot (PID %s).\n' "$pid" | tee -a "$evidence/launch.txt"
+
+
+for page in words dialogue practice profile; do
+    launch=$(xcrun simctl launch --terminate-running-process "$device" "$bundle_id" "--evidence-$page")
+    printf '%s: %s\n' "$page" "$launch" | tee -a "$evidence/launch.txt"
+    sleep 2
+    xcrun simctl io "$device" screenshot "$evidence/$page.png"
+    kill -0 "${launch##* }"
+done

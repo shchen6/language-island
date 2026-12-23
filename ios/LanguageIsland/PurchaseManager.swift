@@ -136,7 +136,7 @@ struct LifetimePaywall: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("语言小岛 · 终身完整版").font(.title2.bold())
-            Text("一次购买，永久解锁三语完整学习内容。")
+            Text("一次购买，永久解锁已批准的完整版粤语内容。")
                 .multilineTextAlignment(.center)
             if purchases.hasLifetimeAccess {
                 Label("终身完整版已解锁", systemImage: "checkmark.seal.fill")

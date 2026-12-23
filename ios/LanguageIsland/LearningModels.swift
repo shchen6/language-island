@@ -37,6 +37,8 @@ struct LearningProgress: Codable {
     var favoriteEntryIDs: Set<String> = []
     var wrongEntryIDs: Set<String> = []
     var lastStudiedAt: Date?
+    var recentEntryIDs: [String]?
+    var dailyStudy: [Date: Set<String>]?
     var reviewCards: [String: ReviewCard]?
 }
 

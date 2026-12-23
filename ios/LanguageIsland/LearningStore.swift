@@ -16,8 +16,8 @@ final class LearningStore {
     var progress = LearningProgress()
 
     init() {
-        let saved = UserDefaults.standard.string(forKey: "learning.language")
-        language = LearningLanguage(rawValue: saved ?? "yue") ?? .cantonese
+        // The Cantonese launch edition leaves the historical preference on disk.
+        language = .cantonese
         if let data = UserDefaults.standard.data(forKey: "learning.progress"),
            let decoded = try? JSONDecoder().decode(LearningProgress.self, from: data) {
             progress = decoded
@@ -31,9 +31,34 @@ final class LearningStore {
         searchText = ""
     }
 
+    var dailyGoal = max(1, UserDefaults.standard.object(forKey: "learning.dailyGoal") as? Int ?? 5) {
+        didSet { UserDefaults.standard.set(dailyGoal, forKey: "learning.dailyGoal") }
+    }
+
+    var todayCount: Int {
+        let today = Calendar.current.startOfDay(for: Date())
+        return progress.dailyStudy?[today]?.count ?? 0
+    }
+
+    func visit(_ id: String) {
+        var history = progress.recentEntryIDs ?? []
+        history.removeAll { $0 == id }
+        history.insert(id, at: 0)
+        progress.recentEntryIDs = Array(history.prefix(100))
+        saveProgress()
+    }
+
+    private func recordDay(_ id: String, at date: Date) {
+        let key = Calendar.current.startOfDay(for: date)
+        var days = progress.dailyStudy ?? [:]
+        days[key, default: []].insert(id)
+        progress.dailyStudy = days
+    }
+
     func markLearned(_ id: String) {
         progress.learnedEntryIDs.insert(id)
         progress.lastStudiedAt = Date()
+        recordDay(id, at: progress.lastStudiedAt ?? Date())
         saveProgress()
     }
     func toggleFavorite(_ id: String) {
@@ -49,8 +74,8 @@ final class LearningStore {
         saveProgress()
     }
 
-    func reviewQueue(at now: Date, wrongOnly: Bool) -> [LearningEntry] {
-        StarterContent.entries(language: language).filter { entry in
+    func reviewQueue(at now: Date, wrongOnly: Bool, hasLifetime: Bool = false) -> [LearningEntry] {
+        EditionContent.entries(hasLifetime: hasLifetime).filter { entry in
             if wrongOnly { return progress.wrongEntryIDs.contains(entry.id) }
             guard let card = progress.reviewCards?[entry.id] else {
                 return progress.wrongEntryIDs.contains(entry.id)
@@ -70,6 +95,7 @@ final class LearningStore {
             progress.wrongEntryIDs.insert(id)
         }
         progress.lastStudiedAt = now
+        recordDay(id, at: now)
         saveProgress()
     }
 

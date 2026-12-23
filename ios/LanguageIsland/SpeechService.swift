@@ -7,6 +7,8 @@ import Observation
 final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
     private var activeUtterance: AVSpeechUtterance?
+    private var queuedUtterances: [AVSpeechUtterance] = []
+    private var repeats = false
     private(set) var isSpeaking = false
     private(set) var status = ""
 
@@ -16,7 +18,13 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     func speak(_ text: String, language: LearningLanguage, rate: Float = AVSpeechUtteranceDefaultSpeechRate) {
+        speak([text], language: language, rate: rate)
+    }
+
+    func speak(_ lines: [String], language: LearningLanguage,
+               rate: Float = AVSpeechUtteranceDefaultSpeechRate, repeats: Bool = false) {
         stop()
+        guard !lines.isEmpty else { return }
         let locales: [String]
         switch language {
         case .cantonese: locales = ["yue-HK", "zh-HK"]
@@ -39,28 +47,55 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
             status = "音频输出初始化失败，请检查设备声音设置。"
             return
         }
-        let utterance = AVSpeechUtterance(string:text)
-        utterance.voice = voice
-        utterance.rate = rate
-        activeUtterance = utterance
-        synthesizer.speak(utterance)
-        isSpeaking = true
+        queuedUtterances = lines.map { text in
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = voice
+            utterance.rate = rate
+            utterance.postUtteranceDelay = 0.25
+            return utterance
+        }
+        self.repeats = repeats && lines.count == 1
         status = ""
+        playNext()
+    }
+
+    private func playNext() {
+        guard !queuedUtterances.isEmpty else {
+            activeUtterance = nil
+            isSpeaking = false
+            return
+        }
+        let utterance = queuedUtterances.removeFirst()
+        activeUtterance = utterance
+        isSpeaking = true
+        synthesizer.speak(utterance)
     }
 
     func stop() {
         activeUtterance = nil
-        synthesizer.stopSpeaking(at:.immediate)
+        queuedUtterances.removeAll()
+        repeats = false
+        synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         guard utterance === activeUtterance else { return }
-        activeUtterance = nil
-        isSpeaking = false
+        if repeats {
+            let next = AVSpeechUtterance(string: utterance.speechString)
+            next.voice = utterance.voice
+            next.rate = utterance.rate
+            next.preUtteranceDelay = 0.6
+            queuedUtterances.append(next)
+        }
+        playNext()
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        speechSynthesizer(synthesizer, didFinish: utterance)
+        guard utterance === activeUtterance else { return }
+        activeUtterance = nil
+        queuedUtterances.removeAll()
+        repeats = false
+        isSpeaking = false
     }
 }
