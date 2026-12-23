@@ -232,9 +232,6 @@ struct LibraryView: View {
                     Text("词汇").tag(LearningContentKind.word)
                     Text("句子").tag(LearningContentKind.phrase)
                 }.pickerStyle(.segmented).padding(.horizontal)
-                #if DEBUG
-                NavigationLink("大词典开发预览") { DraftDictionaryView(language: learning.language) }
-                #endif
                 TextField("搜索原文、中文或读音",text:$search).textFieldStyle(.roundedBorder).padding(.horizontal)
                 if filtered.isEmpty {
                     ContentUnavailableView("暂时没有匹配内容",systemImage:"magnifyingglass")

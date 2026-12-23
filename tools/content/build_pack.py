@@ -5,12 +5,11 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
-import re
 import sqlite3
 import tempfile
 import unicodedata
 
-RELEASE_LICENSES = {"PUBLIC-DOMAIN", "CC0-1.0", "CC-BY-4.0", "ORIGINAL-RIGHTS-CLEARED"}
+from rights_policy import check_ledger, validate_source, verify_evidence_files
 CONTENT_LAYERS = {"open-base", "independent-lexicon", "original-teaching"}
 
 LANGUAGES = ("yue", "ja", "ko")
@@ -36,20 +35,7 @@ def release_check(manifest):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("Approved source records are required")
     for source_id, source in sources.items():
-        for field in ("author", "url", "version", "license", "licenseEvidence", "distribution", "sha256"):
-            if not isinstance(source.get(field), str) or not source[field].strip():
-                raise ValueError(f"Missing {field} for {source_id}")
-        if not re.fullmatch(r"[a-f0-9]{64}", source["sha256"]):
-            raise ValueError(f"Invalid source SHA-256 for {source_id}")
-        if source.get("commercialUseApproved") is not True:
-            raise ValueError(f"Source approval missing for {source_id}")
-        if source.get("licenseId") not in RELEASE_LICENSES:
-            raise ValueError(f"License is excluded or needs separate review for {source_id}")
-        for right in ("commercialUse", "modification", "offlineRedistribution"):
-            if source.get("verifiedRights", {}).get(right) is not True:
-                raise ValueError(f"Unverified {right} for {source_id}")
-        if not isinstance(source.get("rightsReview"), str) or not source["rightsReview"].strip():
-            raise ValueError(f"Missing rights review reference for {source_id}")
+        validate_source(source_id, source)
 
 
 def validate_row(row, line, sources, release):
@@ -176,9 +162,11 @@ def main():
     args = parser.parse_args()
     try:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-        if args.command == "check-release":
+        if args.command == "check-release" or args.release:
             release_check(manifest)
-        else:
+            check_ledger(manifest["approvedSources"])
+            verify_evidence_files(manifest["approvedSources"])
+        if args.command == "build":
             report = build_pack(args.input, args.sha256, manifest, args.output, args.release)
             print(json.dumps(report, ensure_ascii=False, indent=2))
     except (ValueError, OSError, sqlite3.Error) as error:

@@ -1,4 +1,5 @@
 import hashlib
+from unittest.mock import patch
 import json
 from pathlib import Path
 import sqlite3
@@ -7,6 +8,7 @@ import unittest
 
 from build_pack import build_pack
 from check_native_release import check_database
+from rights_policy import REQUIRED_RIGHTS, validate_source, verify_evidence_files
 
 
 class ContentPackTests(unittest.TestCase):
@@ -63,10 +65,45 @@ class ContentPackTests(unittest.TestCase):
                 "author": "Test author", "url": "https://example.org/source",
                 "version": "1", "license": license_id, "licenseId": license_id,
                 "licenseEvidence": "https://example.org/rights", "distribution": "standalone",
-                "sha256": "0" * 64, "commercialUseApproved": True, "rightsReview": "test-review",
-                "verifiedRights": dict(commercialUse=True, modification=True, offlineRedistribution=True),
+                "sha256": "0" * 64, "licenseEvidenceSHA256": "1" * 64,
+                "commercialUseApproved": True, "rightsReview": "test-review",
+                "rightsChainReview": "test-chain", "legalReview": "test-legal",
+                "trademarkReview": "test-marks", "privacyReview": "test-privacy",
+                "territoriesReview": "test-territories",
+                "upstreamProject": "Test project", "dataScope": "Test fixture fields",
+                "attribution": "Test author", "obligations": "Fixture, no public distribution",
+                "modifications": "Normalization", "verifiedRights": dict.fromkeys(REQUIRED_RIGHTS, True),
             }},
         }
+
+    def test_each_of_the_five_rights_is_required(self):
+        for right in REQUIRED_RIGHTS:
+            with self.subTest(right=right):
+                source = self.release_manifest("x")["approvedSources"]["fixture"]
+                del source["verifiedRights"][right]
+                with self.assertRaisesRegex(ValueError, f"Unverified {right}"):
+                    validate_source("fixture", source)
+
+    def test_rights_chain_and_independent_legal_review_are_required(self):
+        for field in ("rightsChainReview", "legalReview", "trademarkReview", "privacyReview", "territoriesReview"):
+            source = self.release_manifest("x")["approvedSources"]["fixture"]
+            del source[field]
+            with self.assertRaisesRegex(ValueError, f"Missing {field}"):
+                validate_source("fixture", source)
+
+    def test_release_requires_exact_original_evidence(self):
+        data = b"pinned evidence"
+        digest = hashlib.sha256(data).hexdigest()
+        evidence = self.output.parent / digest
+        sources = {"fixture": {"licenseEvidenceSHA256": digest}}
+        with patch.dict("os.environ", {"CONTENT_RIGHTS_EVIDENCE_DIR": str(evidence.parent)}):
+            with self.assertRaises(FileNotFoundError):
+                verify_evidence_files(sources)
+            evidence.write_bytes(data)
+            verify_evidence_files(sources)
+            evidence.write_bytes(b"changed evidence")
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                verify_evidence_files(sources)
 
     def test_special_review_licenses_cannot_be_published(self):
         digest = self.write(self.row)
@@ -78,6 +115,7 @@ class ContentPackTests(unittest.TestCase):
     def test_reviewed_open_entry_with_complete_evidence_can_be_built(self):
         digest = self.write({**self.row, "review_status": "reviewed", "review_ref": "review-1"})
         build_pack(self.input, digest, self.release_manifest(digest), self.output, True)
+        check_database(self.output, self.release_manifest(digest))
         with sqlite3.connect(self.output) as db:
             self.assertEqual(db.execute("SELECT layer, review_ref FROM entries").fetchone(),
                              ("open-base", "review-1"))

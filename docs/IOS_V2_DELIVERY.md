@@ -10,7 +10,7 @@
 
 ## M1 词典与离线学习
 
-已有代码支持按读音查询、保存到期复习卡、错题复习和跟读音频切换。复习采用连续正确 1、3、7、14、30 天，忘记后 10 分钟重试。旧存档通过可选字段读取，既有词条 ID 不变。开发词典入口在词库页面，按语言读取随 Debug 构建提供的 SQLite 草稿包。
+已有代码支持按读音查询、保存到期复习卡、错题复习和跟读音频切换。复习采用连续正确 1、3、7、14、30 天，忘记后 10 分钟重试。旧存档通过可选字段读取，既有词条 ID 不变。草稿数据库仅在 App 外用数据工具核查。
 
 ### 复现词典草稿构建
 
@@ -24,7 +24,7 @@ python3 tools/content/build_pack.py \
   build entries.draft.jsonl "$PACK_FILE" --sha256 "$JSONL_SHA256"
 ```
 
-开发者可在单独的 Debug 构建中将 `wordshk.draft.sqlite`、`rime.draft.sqlite`、`jmdict.draft.sqlite` 或 `korean.draft.sqlite` 作为 App bundle 资源。当前检索同一语言优先使用第一份可用包。三个字符以上用 FTS5 trigram，短查询在本语言内查找。大文件不进 Git。Release/Archive 验证原生文件集合及各自 SHA-256 与批准清单一致；草稿包生成器不输出商业包。
+商业准入门禁启用后，App 不再提供草稿词典读取入口，Debug 同样无法查阅草稿。草稿 SQLite 仅在 App target 外生成和测试。Release/Archive 校验资源 SHA-256、商业来源白名单、数据库审核记录和版权声明。
 
 ### 来源和缺口
 
