@@ -85,37 +85,29 @@ struct HomeActionCard: View {
 
 struct CourseView: View {
     @Environment(LearningStore.self) private var learning
+    private var entries: [LearningEntry] {
+        StarterContent.entries(language: learning.language)
+    }
+
     var body: some View {
         List {
             Section {
                 LanguagePicker().listRowInsets(EdgeInsets())
             }
-            Section("从这里开始") {
+            Section("第一级 · 发音与词汇") {
                 NavigationLink {
                     PracticeView()
                 } label: {
-                    Label("\(learning.language.displayName)发音与听读",systemImage:"waveform")
+                    Label("\(learning.language.displayName)发音与听读", systemImage: "waveform")
                 }
-                NavigationLink {
-                    LibraryView()
-                } label: {
-                    Label("常用词汇",systemImage:"character.book.closed")
-                }
-                NavigationLink {
-                    LibraryView(initialKind:.phrase)
-                } label: {
-                    Label("日常完整句子",systemImage:"text.quote")
-                }
-                NavigationLink {
-                    DialogueView()
-                } label: {
-                    Label("生活情景对话",systemImage:"bubble.left.and.bubble.right")
-                }
-                NavigationLink {
-                    CompanionGallery()
-                } label: {
-                    Label("选择口语陪练伙伴",systemImage:"person.2")
-                }
+                courseEntries(kind: .word)
+            }
+            Section("第二级 · 常用句子") {
+                courseEntries(kind: .phrase)
+            }
+            Section("第三级 · 生活情景") {
+                NavigationLink("生活情景对话") { DialogueView() }
+                NavigationLink("选择口语陪练伙伴") { CompanionGallery() }
             }
             Section("学习说明") {
                 Label("每条内容提供原文、中文和发音提示",systemImage:"text.book.closed")
@@ -124,14 +116,38 @@ struct CourseView: View {
             }
         }.navigationTitle("课程")
     }
+
+    private func courseEntries(kind: LearningContentKind) -> some View {
+        let items = entries.filter { $0.kind == kind }
+        let completed = items.filter { learning.progress.learnedEntryIDs.contains($0.id) }.count
+        return Group {
+            if !items.isEmpty {
+                ProgressView(value: Double(completed), total: Double(items.count)) {
+                    Text("已学习 \(completed)/\(items.count)")
+                }
+            }
+            ForEach(items) { entry in
+                NavigationLink(entry.original) { LearningEntryDetail(entry: entry) }
+            }
+        }
+    }
 }
 
 struct PracticeView: View {
     @Environment(LearningStore.self) private var learning
     @State private var speech = SpeechService()
     @State private var recorder = PracticeRecorder()
+    let entry: LearningEntry?
+
+    init(entry: LearningEntry? = nil) {
+        self.entry = entry
+    }
+
+    private var practiceLanguage: LearningLanguage { entry?.language ?? learning.language }
+
     private var sample: String {
-        switch learning.language {
+        if let entry { return entry.original }
+        switch practiceLanguage {
         case .cantonese: "你好，今日過得點呀？"
         case .japanese: "こんにちは。今日はどうですか？"
         case .korean: "안녕하세요. 오늘은 어때요?"
@@ -140,15 +156,17 @@ struct PracticeView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing:20) {
-                LanguagePicker()
+                if entry == nil {
+                    LanguagePicker()
+                }
                 Text("听读跟练").font(.largeTitle.bold())
                 Text(sample).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
                 Text("先听标准发音，再录下自己的朗读").foregroundStyle(.secondary)
                 HStack {
-                    Button { recorder.stopPlayback(); speech.speak(sample,language:learning.language,rate:AVSpeechUtteranceDefaultSpeechRate) } label: {
+                    Button { recorder.stopPlayback(); speech.speak(sample,language:practiceLanguage,rate:AVSpeechUtteranceDefaultSpeechRate) } label: {
                         Label("正常播放",systemImage:"speaker.wave.2.fill")
                     }.buttonStyle(.borderedProminent)
-                    Button { recorder.stopPlayback(); speech.speak(sample,language:learning.language,rate:AVSpeechUtteranceMinimumSpeechRate) } label: {
+                    Button { recorder.stopPlayback(); speech.speak(sample,language:practiceLanguage,rate:AVSpeechUtteranceMinimumSpeechRate) } label: {
                         Label("慢速播放",systemImage:"tortoise")
                     }.buttonStyle(.bordered)
                 }.disabled(recorder.isRecording)
@@ -265,6 +283,7 @@ struct LearningEntryDetail: View {
             if !speech.status.isEmpty {
                 Text(speech.status).font(.footnote).foregroundStyle(.secondary)
             }
+            NavigationLink("跟读这条内容") { PracticeView(entry: entry) }
             Button("标记已学习") { learning.markLearned(entry.id) }.buttonStyle(.bordered)
             Spacer()
         }.padding().navigationTitle("学习内容").navigationBarTitleDisplayMode(.inline)
@@ -320,6 +339,7 @@ struct ReviewSessionView: View {
     @State private var entries: [LearningEntry] = []
     @State private var index = 0
     @State private var revealed = false
+    @State private var speech = SpeechService()
 
     var body: some View {
         List {
@@ -330,6 +350,11 @@ struct ReviewSessionView: View {
                     if revealed {
                         Text(entry.pronunciation).foregroundStyle(.secondary)
                         Text(entry.chinese)
+                        Button("听读音") { speech.speak(entry.original, language: entry.language) }
+                        NavigationLink("跟读并录音") { PracticeView(entry: entry) }
+                        if !speech.status.isEmpty {
+                            Text(speech.status).font(.footnote)
+                        }
                         Button("想起来了") { answer(entry, correct: true) }
                         Button("还需要练习") { answer(entry, correct: false) }
                     } else {
@@ -350,6 +375,7 @@ struct ReviewSessionView: View {
             }
         }
         .navigationTitle(wrongOnly ? "错题复习" : "到期复习")
+        .onDisappear { speech.stop() }
         .onAppear {
             if index == 0 && entries.isEmpty {
                 entries = learning.reviewQueue(at: Date(), wrongOnly: wrongOnly)
@@ -358,6 +384,7 @@ struct ReviewSessionView: View {
     }
 
     private func answer(_ entry: LearningEntry, correct: Bool) {
+        speech.stop()
         learning.recordReview(entry.id, correct: correct)
         revealed = false
         index += 1
