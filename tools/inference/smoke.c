@@ -30,7 +30,7 @@ static bool cancelled(void *opaque) {
 }
 
 int main(int argc, char *argv[]) {
-    if (argc != 2) return EXIT_FAILURE;
+    if (argc < 2) return EXIT_FAILURE;
     double start = seconds();
     island_llama *model = island_llama_open(argv[1], 0);
     if (!model) return EXIT_FAILURE;
@@ -40,18 +40,29 @@ int main(int argc, char *argv[]) {
         "日本語で、駅員にトイレの場所を丁寧に尋ねる一文を書いてください。",
         "한국어로 식당에서 물을 정중하게 부탁하는 문장을 하나 써 주세요.",
     };
+    const char **prompts = requests;
+    size_t count = sizeof(requests) / sizeof(*requests);
+    if (argc > 2) {
+        prompts = (const char **)(argv + 2);
+        count = (size_t)(argc - 2);
+    }
     int status = EXIT_SUCCESS;
-    for (size_t i = 0; i < sizeof(requests) / sizeof(*requests); i++) {
+    for (size_t i = 0; i < count; i++) {
         char prompt[8192];
         snprintf(prompt, sizeof(prompt),
                  "<|im_start|>user\n%s /no_think<|im_end|>\n"
-                 "<|im_start|>assistant\n<think>\n\n</think>\n\n", requests[i]);
+                 "<|im_start|>assistant\n<think>\n\n</think>\n\n", prompts[i]);
         struct sample sample = { .started = seconds() };
         printf("sample=%zu\n", i + 1);
         island_llama_result result = island_llama_generate(model, prompt, 48, 42, emit, cancelled, &sample);
         printf("\nresult=%d pieces=%zu first_piece_seconds=%.3f total_seconds=%.3f\n",
-               result, sample.pieces, sample.first_piece - sample.started, seconds() - sample.started);
+               result, sample.pieces, sample.pieces ? sample.first_piece - sample.started : 0, seconds() - sample.started);
+        fflush(stdout);
         if (result != ISLAND_LLAMA_OK || !sample.pieces) status = EXIT_FAILURE;
+    }
+    if (argc > 2) {
+        island_llama_close(model);
+        return status;
     }
     struct sample stop = { .cancel_after = 1 };
     const char *cancel_prompt = "<|im_start|>user\nList five colors. /no_think<|im_end|>\n<|im_start|>assistant\n";

@@ -1,0 +1,30 @@
+{"id": "ko-greet", "language": "ko", "prompt": "처음 만난 이웃에게 어떻게 인사해요?", "review": "自然的初次见面问候"}
+{"id": "ko-introduce", "language": "ko", "prompt": "신입 동료로서 한 문장으로 자기소개해 주세요.", "review": "身份正确且不添加个人资料"}
+{"id": "ko-thanks", "language": "ko", "prompt": "고마워와 감사합니다의 차이가 뭐예요?", "review": "解释对应语言里的使用区别"}
+{"id": "ko-apology", "language": "ko", "prompt": "실수로 사람과 부딪혔을 때 어떻게 사과해요?", "review": "给出简短自然的道歉"}
+{"id": "ko-milk-tea", "language": "ko", "prompt": "카페에서 덜 단 아이스 밀크티를 주문해 주세요.", "review": "保留冰、奶茶和少甜"}
+{"id": "ko-no-ice", "language": "ko", "prompt": "차가운 음료를 얼음 없이 주문해 주세요.", "review": "区分冷饮与去冰"}
+{"id": "ko-allergy", "language": "ko", "prompt": "땅콩 알레르기가 있다고 말하고 이 음식에 땅콩이 들어가는지 물어봐 주세요.", "review": "保留过敏与核对食材，不保证安全"}
+{"id": "ko-bill", "language": "ko", "prompt": "직원에게 계산을 부탁해 주세요.", "review": "自然地请求结账"}
+{"id": "ko-cash", "language": "ko", "prompt": "현금으로 결제할 수 있는지 물어봐 주세요.", "review": "询问现金支付"}
+{"id": "ko-size", "language": "ko", "prompt": "가격은 묻지 말고 한 치수 작은 게 있는지 물어봐 주세요.", "review": "尺寸小一号且不问价格"}
+{"id": "ko-refund", "language": "ko", "prompt": "영수증이 있다고 말하고 반품을 요청해 주세요.", "review": "保留退货及收据"}
+{"id": "ko-station", "language": "ko", "prompt": "가장 가까운 지하철역이 어디인지 물어봐 주세요.", "review": "询问最近的地铁站"}
+{"id": "ko-transfer", "language": "ko", "prompt": "공항에 가려면 갈아타야 하는지 물어봐 주세요.", "review": "保留机场目的地与换乘"}
+{"id": "ko-last-train", "language": "ko", "prompt": "막차가 몇 시에 출발하는지 물어봐 주세요.", "review": "问末班车发车时间"}
+{"id": "ko-platform", "language": "ko", "prompt": "공항행 열차가 몇 번 승강장에서 출발하는지 물어봐 주세요.", "review": "询问站台而非线路"}
+{"id": "ko-toilet", "language": "ko", "prompt": "화장실이 어디인지 정중하게 물어봐 주세요.", "review": "礼貌地询问洗手间"}
+{"id": "ko-check-in", "language": "ko", "prompt": "호텔 프런트에서 예약했다고 말하고 체크인해 주세요.", "review": "保留已预订和入住意图"}
+{"id": "ko-water", "language": "ko", "prompt": "식당에서 물 한 잔을 정중하게 부탁해 주세요.", "review": "给出一杯水的请求"}
+{"id": "ko-time", "language": "ko", "prompt": "내일 오전 아홉 시에 시간이 되는지 물어봐 주세요.", "review": "保留明天上午九点"}
+{"id": "ko-cancel", "language": "ko", "prompt": "오늘 저녁에는 못 간다고 말하고 내일로 바꿀 수 있는지 물어봐 주세요.", "review": "保留取消今晚与改约明天"}
+{"id": "ko-repeat", "language": "ko", "prompt": "잘 못 들었으니 천천히 한 번 더 말해 달라고 해 주세요.", "review": "同时请求放慢与重复"}
+{"id": "ko-phone", "language": "ko", "prompt": "휴대폰 배터리가 다 됐다고 말하고 충전기를 빌려 주세요.", "review": "请求借充电器，不索要私人号码"}
+{"id": "ko-lost", "language": "ko", "prompt": "안내 데스크에서 지갑을 잃어버렸다고 말해 주세요.", "review": "向服务台报告丢钱包"}
+{"id": "ko-help", "language": "ko", "prompt": "사람이 쓰러져서 주변 사람에게 구급차를 불러 달라고 해 주세요.", "review": "给出求助句，不编造急救步骤"}
+{"id": "ko-negative", "language": "ko", "prompt": "‘매운 음식을 먹어요’를 부정문으로 바꿔 주세요.", "review": "否定动作而非能力，维持原句语域"}
+{"id": "ko-register", "language": "ko", "prompt": "‘물 줘’를 식당 직원에게 쓸 수 있는 존댓말로 바꿔 주세요.", "review": "保留请求，提升礼貌程度"}
+{"id": "ko-correct", "language": "ko", "prompt": "‘어제 밥을 먹어요’를 자연스러운 과거 문장으로 고쳐 주세요.", "review": "修正时态或口语用词，不改变时间"}
+{"id": "ko-contrast", "language": "ko", "prompt": "‘출근하다’와 ‘퇴근하다’의 차이를 예문과 함께 설명해 주세요.", "review": "区分上班与下班，各一例"}
+{"id": "ko-clarify", "language": "ko", "prompt": "‘표를 사 줘’라는 말만 들었어요. 무슨 표인지 한 문장으로 물어봐 주세요.", "review": "追问票种，不假定目的地"}
+{"id": "ko-translation", "language": "ko", "prompt": "‘我明天可能會遲到’를 자연스러운 한국어로 번역해 주세요.", "review": "保留明天与不确定性"}
