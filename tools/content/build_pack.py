@@ -57,6 +57,16 @@ def validate_row(row, line, sources, release):
     if type(is_free) is not bool:
         raise ValueError(f"Line {line}: is_free must be true or false")
     row["is_free"] = int(is_free)
+    teaching_fields = ("partOfSpeech", "scene", "region", "register", "frequency", "example", "exampleChinese")
+    teaching = evidence.get("teaching", {})
+    if not isinstance(teaching, dict) or not all(
+        field in teaching_fields and isinstance(value, str) and value.strip()
+        for field, value in teaching.items()
+    ):
+        raise ValueError(f"Line {line}: invalid teaching fields")
+    if ("example" in teaching) != ("exampleChinese" in teaching):
+        raise ValueError(f"Line {line}: example and translation must be paired")
+    row["teaching_json"] = json.dumps(teaching, ensure_ascii=False, sort_keys=True)
     row["layer"] = evidence.get("layer", "open-base")
     if not isinstance(row["layer"], str) or row["layer"] not in CONTENT_LAYERS:
         raise ValueError(f"Line {line}: invalid content layer")
@@ -101,7 +111,7 @@ def build_pack(input_path, digest, manifest, output, release=False):
                     chinese TEXT NOT NULL, sense_key TEXT NOT NULL, source_id TEXT NOT NULL,
                     review_status TEXT NOT NULL, lemma_key TEXT NOT NULL,
                     layer TEXT NOT NULL, review_ref TEXT NOT NULL, creation_ref TEXT NOT NULL,
-                    is_free INTEGER NOT NULL CHECK(is_free IN (0, 1)),
+                    is_free INTEGER NOT NULL CHECK(is_free IN (0, 1)), teaching_json TEXT NOT NULL,
                     UNIQUE(language, kind, lemma_key, sense_key)
                 );
                 CREATE INDEX entries_language_kind ON entries(language, kind, level);
@@ -122,9 +132,9 @@ def build_pack(input_path, digest, manifest, output, release=False):
                     raise ValueError("A pack must contain one language and one content layer")
                 try:
                     connection.execute(
-                        "INSERT INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        "INSERT INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (*[row[field] for field in FIELDS], text_key(row["original"]),
-                         row["layer"], row["review_ref"], row["creation_ref"], row["is_free"]),
+                         row["layer"], row["review_ref"], row["creation_ref"], row["is_free"], row["teaching_json"]),
                     )
                 except sqlite3.IntegrityError as error:
                     raise ValueError(f"Line {line}: duplicate ID or lemma and sense") from error

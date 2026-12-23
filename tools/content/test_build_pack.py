@@ -40,6 +40,22 @@ class ContentPackTests(unittest.TestCase):
                 "SELECT value FROM pack_metadata WHERE key = 'distribution'"
             ).fetchone(), ("draft",))
 
+    def test_explicit_free_marker_and_structured_example(self):
+        row = {
+            **self.row, "is_free": True,
+            "teaching": {"partOfSpeech": "叹词", "example": "唔該晒呀。", "exampleChinese": "非常感谢。"},
+        }
+        build_pack(self.input, self.write(row), {}, self.output)
+        with sqlite3.connect(self.output) as db:
+            free, details = db.execute("SELECT is_free, teaching_json FROM entries").fetchone()
+            self.assertEqual(free, 1)
+            self.assertEqual(json.loads(details)["exampleChinese"], "非常感谢。")
+
+    def test_example_requires_translation(self):
+        digest = self.write({**self.row, "teaching": {"example": "唔該晒呀。"}})
+        with self.assertRaisesRegex(ValueError, "must be paired"):
+            build_pack(self.input, digest, {}, self.output)
+
     def test_bad_hash_does_not_replace_pack(self):
         self.write(self.row)
         self.output.write_bytes(b"previous")

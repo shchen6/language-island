@@ -30,6 +30,20 @@ struct LearningEntry: Identifiable, Codable, Hashable {
     let chinese: String
     /// Stable explicit flag; do not infer free samples from array position.
     let isFreeSample: Bool
+    var level: String? = nil
+    var teaching: TeachingDetails? = nil
+}
+
+struct TeachingDetails: Codable, Hashable {
+    let partOfSpeech: String?
+    let scene: String?
+    let region: String?
+    let register: String?
+    let frequency: String?
+    let example: String?
+    let exampleChinese: String?
+    let sourceID: String?
+    let reviewReference: String?
 }
 
 struct LearningProgress: Codable {

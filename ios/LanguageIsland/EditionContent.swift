@@ -49,7 +49,7 @@ enum EditionContent {
         var statement: OpaquePointer?
         defer { sqlite3_finalize(statement) }
         let query = """
-            SELECT id, kind, level, original, reading, chinese, is_free
+            SELECT id, kind, level, original, reading, chinese, is_free, teaching_json, source_id, review_ref
             FROM entries
             WHERE language = 'yue' AND review_status = 'reviewed' AND review_ref <> ''
                 AND kind IN ('word', 'phrase', 'example')
@@ -61,11 +61,19 @@ enum EditionContent {
             switch sqlite3_step(statement) {
             case SQLITE_ROW:
                 let kind: LearningContentKind = text(statement, 1) == "word" ? .word : .phrase
+                let details = (try? JSONSerialization.jsonObject(with: Data(text(statement, 7).utf8)))
+                    as? [String: String] ?? [:]
                 result.append(LearningEntry(
                     id: text(statement, 0), language: .cantonese, kind: kind,
-                    category: text(statement, 2), original: text(statement, 3),
+                    category: details["scene"] ?? text(statement, 2), original: text(statement, 3),
                     pronunciation: text(statement, 4), chinese: text(statement, 5),
-                    isFreeSample: sqlite3_column_int(statement, 6) == 1
+                    isFreeSample: sqlite3_column_int(statement, 6) == 1, level: text(statement, 2),
+                    teaching: TeachingDetails(
+                        partOfSpeech: details["partOfSpeech"], scene: details["scene"],
+                        region: details["region"], register: details["register"], frequency: details["frequency"],
+                        example: details["example"], exampleChinese: details["exampleChinese"],
+                        sourceID: text(statement, 8), reviewReference: text(statement, 9)
+                    )
                 ))
             case SQLITE_DONE:
                 return result

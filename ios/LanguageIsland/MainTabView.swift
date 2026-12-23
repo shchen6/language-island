@@ -276,6 +276,9 @@ struct PracticeView: View {
                 }.buttonStyle(.bordered).disabled(!recorder.hasRecording || recorder.isRecording)
                 Text(recorder.status).font(.footnote).foregroundStyle(.secondary)
                 if !speech.status.isEmpty { Text(speech.status).font(.footnote).foregroundStyle(.secondary) }
+                #if DEBUG
+                NavigationLink("声调辨析 · 开发样本") { TonePracticeView() }
+                #endif
                 NavigationLink("到期复习") { ReviewSessionView(wrongOnly: false) }
                 NavigationLink("错题复习") { ReviewSessionView(wrongOnly: true) }
             }.padding()
@@ -306,6 +309,8 @@ struct LibraryView: View {
     @State private var search = ""
     @State private var category = ""
     @State private var filter: Filter = .all
+    @State private var level = ""
+    @State private var highFrequencyOnly = false
 
     enum Filter: String, CaseIterable {
         case all = "全部"
@@ -322,6 +327,7 @@ struct LibraryView: View {
     }
 
     private var categories: [String] { Array(Set(entries.map(\.category))).sorted() }
+    private var levels: [String] { Array(Set(entries.compactMap(\.level))).sorted() }
 
     private var filtered: [LearningEntry] {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -336,6 +342,8 @@ struct LibraryView: View {
         let foldedQuery = query.folding(options: options, locale: nil)
         return candidates.filter { entry in
             (category.isEmpty || entry.category == category) &&
+            (level.isEmpty || entry.level == level) &&
+            (!highFrequencyOnly || entry.teaching?.frequency == "high") &&
             (query.isEmpty || [entry.original, entry.chinese, entry.pronunciation].contains {
                 $0.folding(options: options, locale: nil).contains(foldedQuery)
             })
@@ -358,12 +366,21 @@ struct LibraryView: View {
                         Text("所有分类").tag("")
                         ForEach(categories, id: \.self) { value in Text(value).tag(value) }
                     }
+                    if !levels.isEmpty {
+                        Picker("难度", selection: $level) {
+                            Text("所有难度").tag("")
+                            ForEach(levels, id: \.self) { value in Text(value).tag(value) }
+                        }
+                    }
+                    if entries.contains(where: { $0.teaching?.frequency == "high" }) {
+                        Toggle("只看高频词", isOn: $highFrequencyOnly)
+                    }
                 }
                 if filtered.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         IslandArt(name: "hk-study", height: 110)
                         Text("暂时没有匹配内容").font(.headline)
-                        Button("清除筛选") { search = ""; category = ""; filter = .all }
+                        Button("清除筛选") { search = ""; category = ""; filter = .all; level = ""; highFrequencyOnly = false }
                     }
                 } else {
                     ForEach(filtered) { entry in
@@ -381,7 +398,7 @@ struct LibraryView: View {
             }
             .navigationTitle("粤语词汇")
             .searchable(text: $search, prompt: "粤语、粤拼或普通话释义")
-            .onChange(of: kind) { category = "" }
+            .onChange(of: kind) { category = ""; level = ""; highFrequencyOnly = false }
         }
     }
 }
@@ -391,32 +408,54 @@ struct LearningEntryDetail: View {
     @Environment(LearningStore.self) private var learning
     @State private var speech = SpeechService()
     var body: some View {
-        VStack(alignment:.leading,spacing:18) {
-            Text(entry.category.uppercased()).font(.caption.bold()).foregroundStyle(.secondary)
-            Text(entry.original).font(.largeTitle.bold())
-            Text(entry.pronunciation).font(.title3).foregroundStyle(.secondary)
-            Text(entry.chinese).font(.title3)
-            HStack {
-                Button { speech.speak(entry.original,language:entry.language,rate:AVSpeechUtteranceDefaultSpeechRate) } label: { Label("正常朗读",systemImage:"speaker.wave.2") }
-                Button { speech.speak(entry.original,language:entry.language,rate:AVSpeechUtteranceMinimumSpeechRate) } label: { Label("慢速朗读",systemImage:"tortoise") }
-            }.buttonStyle(.borderedProminent)
-            Button {
-                learning.toggleFavorite(entry.id)
-            } label: {
-                Label(learning.progress.favoriteEntryIDs.contains(entry.id) ? "取消收藏" : "收藏",systemImage:"star")
-            }.buttonStyle(.bordered)
-            if learning.progress.reviewCards?[entry.id] == nil {
-                Button("加入复习") { learning.addToReview(entry.id) }.buttonStyle(.bordered)
-            } else {
-                Label("已加入复习", systemImage: "calendar.badge.checkmark")
-            }
-            if !speech.status.isEmpty {
-                Text(speech.status).font(.footnote).foregroundStyle(.secondary)
-            }
-            NavigationLink("跟读这条内容") { PracticeView(entry: entry) }
-            Button("标记已学习") { learning.markLearned(entry.id) }.buttonStyle(.bordered)
-            Spacer()
-        }.padding().navigationTitle("学习内容").navigationBarTitleDisplayMode(.inline)
+        ScrollView {
+            VStack(alignment:.leading,spacing:18) {
+                Text(entry.category.uppercased()).font(.caption.bold()).foregroundStyle(.secondary)
+                Text(entry.original).font(.largeTitle.bold())
+                Text(entry.pronunciation).font(.title3).foregroundStyle(.secondary)
+                Text(entry.chinese).font(.title3)
+                if let details = entry.teaching {
+                    let tags = [details.partOfSpeech, details.region, details.register].compactMap { $0 }
+                    if !tags.isEmpty {
+                        Text(tags.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let example = details.example, let translation = details.exampleChinese {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("例句").font(.headline)
+                            Text(example)
+                            Text(translation).foregroundStyle(.secondary)
+                            Button("朗读例句", systemImage: "speaker.wave.2") {
+                                speech.speak(example, language: entry.language)
+                            }
+                        }
+                    }
+                    if let source = details.sourceID, let review = details.reviewReference {
+                        Text("来源 \(source) · 审校 \(review)").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Text("朗读使用设备上的粤语系统语音。").font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Button { speech.speak(entry.original,language:entry.language,rate:AVSpeechUtteranceDefaultSpeechRate) } label: { Label("正常朗读",systemImage:"speaker.wave.2") }
+                    Button { speech.speak(entry.original,language:entry.language,rate:AVSpeechUtteranceMinimumSpeechRate) } label: { Label("慢速朗读",systemImage:"tortoise") }
+                }.buttonStyle(.borderedProminent)
+                Button {
+                    learning.toggleFavorite(entry.id)
+                } label: {
+                    Label(learning.progress.favoriteEntryIDs.contains(entry.id) ? "取消收藏" : "收藏",systemImage:"star")
+                }.buttonStyle(.bordered)
+                if learning.progress.reviewCards?[entry.id] == nil {
+                    Button("加入复习") { learning.addToReview(entry.id) }.buttonStyle(.bordered)
+                } else {
+                    Label("已加入复习", systemImage: "calendar.badge.checkmark")
+                }
+                if !speech.status.isEmpty {
+                    Text(speech.status).font(.footnote).foregroundStyle(.secondary)
+                }
+                NavigationLink("跟读这条内容") { PracticeView(entry: entry) }
+                Button("标记已学习") { learning.markLearned(entry.id) }.buttonStyle(.bordered)
+                Spacer()
+            }.padding()
+        }.navigationTitle("学习内容").navigationBarTitleDisplayMode(.inline)
         .onAppear { learning.visit(entry.id) }
         .onDisappear { speech.stop() }
     }
