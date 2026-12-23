@@ -10,6 +10,9 @@ import sqlite3
 import tempfile
 import unicodedata
 
+RELEASE_LICENSES = {"PUBLIC-DOMAIN", "CC0-1.0", "CC-BY-4.0", "ORIGINAL-RIGHTS-CLEARED"}
+CONTENT_LAYERS = {"open-base", "independent-lexicon", "original-teaching"}
+
 LANGUAGES = ("yue", "ja", "ko")
 KINDS = ("word", "phrase", "example", "grammar", "scene", "dictionary", "idiom")
 FIELDS = ("id", "language", "kind", "level", "original", "reading", "chinese", "sense_key", "source_id", "review_status")
@@ -40,13 +43,19 @@ def release_check(manifest):
             raise ValueError(f"Invalid source SHA-256 for {source_id}")
         if source.get("commercialUseApproved") is not True:
             raise ValueError(f"Source approval missing for {source_id}")
-        if re.search(r"(?:\bNC\b|\bND\b|non.?commercial|no.?derivatives)", source["license"], re.I):
-            raise ValueError(f"Restricted license for {source_id}")
+        if source.get("licenseId") not in RELEASE_LICENSES:
+            raise ValueError(f"License is excluded or needs separate review for {source_id}")
+        for right in ("commercialUse", "modification", "offlineRedistribution"):
+            if source.get("verifiedRights", {}).get(right) is not True:
+                raise ValueError(f"Unverified {right} for {source_id}")
+        if not isinstance(source.get("rightsReview"), str) or not source["rightsReview"].strip():
+            raise ValueError(f"Missing rights review reference for {source_id}")
 
 
 def validate_row(row, line, sources, release):
     if not isinstance(row, dict) or any(not isinstance(row.get(field), str) for field in FIELDS):
         raise ValueError(f"Line {line}: invalid record fields")
+    evidence = row
     row = {field: unicodedata.normalize("NFC", row[field].strip()) for field in FIELDS}
     if row["language"] not in LANGUAGES or row["kind"] not in KINDS:
         raise ValueError(f"Line {line}: invalid language or content kind")
@@ -58,6 +67,22 @@ def validate_row(row, line, sources, release):
         raise ValueError(f"Line {line}: incomplete learning content")
     if release and (row["review_status"] != "reviewed" or row["source_id"] not in sources):
         raise ValueError(f"Line {line}: content review or source approval missing")
+    row["layer"] = evidence.get("layer", "open-base")
+    if not isinstance(row["layer"], str) or row["layer"] not in CONTENT_LAYERS:
+        raise ValueError(f"Line {line}: invalid content layer")
+    for key in ("review_ref", "creation_ref"):
+        value = evidence.get(key, "")
+        if not isinstance(value, str):
+            raise ValueError(f"Line {line}: invalid {key}")
+        row[key] = value.strip()
+    if release:
+        if not row["review_ref"]:
+            raise ValueError(f"Line {line}: missing review reference")
+        if row["layer"] != "open-base":
+            if not row["creation_ref"] or sources[row["source_id"]]["licenseId"] != "ORIGINAL-RIGHTS-CLEARED":
+                raise ValueError(f"Line {line}: missing creation record or rights clearance")
+        elif sources[row["source_id"]]["licenseId"] == "ORIGINAL-RIGHTS-CLEARED":
+            raise ValueError(f"Line {line}: open base requires a verified open license")
     return row
 
 
@@ -69,20 +94,23 @@ def build_pack(input_path, digest, manifest, output, release=False):
     if release and digest not in manifest.get("approvedPackInputs", []):
         raise ValueError("This exact input export has not passed the content audit")
     content = read_verified(input_path, digest).decode("utf-8")
-    sources = manifest.get("approvedSources", {})
+    sources = manifest.get("approvedSources" if release else "draftSources", {})
+    languages = set()
+    layers = set()
     counts = Counter()
     with tempfile.TemporaryDirectory(dir=output.parent) as staging:
         database = Path(staging) / "pack.sqlite"
         connection = sqlite3.connect(database)
         try:
             connection.executescript("""
-                PRAGMA user_version = 1;
+                PRAGMA user_version = 2;
                 CREATE TABLE pack_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
                 CREATE TABLE entries (
                     id TEXT PRIMARY KEY NOT NULL, language TEXT NOT NULL, kind TEXT NOT NULL,
                     level TEXT NOT NULL, original TEXT NOT NULL, reading TEXT NOT NULL,
                     chinese TEXT NOT NULL, sense_key TEXT NOT NULL, source_id TEXT NOT NULL,
                     review_status TEXT NOT NULL, lemma_key TEXT NOT NULL,
+                    layer TEXT NOT NULL, review_ref TEXT NOT NULL, creation_ref TEXT NOT NULL,
                     UNIQUE(language, kind, lemma_key, sense_key)
                 );
                 CREATE INDEX entries_language_kind ON entries(language, kind, level);
@@ -97,10 +125,15 @@ def build_pack(input_path, digest, manifest, output, release=False):
             ])
             for line, raw in enumerate(content.splitlines(), 1):
                 row = validate_row(json.loads(raw), line, sources, release)
+                languages.add(row["language"])
+                layers.add(row["layer"])
+                if len(languages) > 1 or len(layers) > 1:
+                    raise ValueError("A pack must contain one language and one content layer")
                 try:
                     connection.execute(
-                        "INSERT INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (*[row[field] for field in FIELDS], text_key(row["original"])),
+                        "INSERT INTO entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (*[row[field] for field in FIELDS], text_key(row["original"]),
+                         row["layer"], row["review_ref"], row["creation_ref"]),
                     )
                 except sqlite3.IntegrityError as error:
                     raise ValueError(f"Line {line}: duplicate ID or lemma and sense") from error
@@ -115,6 +148,9 @@ def build_pack(input_path, digest, manifest, output, release=False):
                 (source_id, json.dumps(sources.get(source_id, {}), ensure_ascii=False, sort_keys=True))
                 for source_id in sorted({key[3] for key in counts})
             ))
+            connection.executemany("INSERT INTO pack_metadata VALUES (?, ?)", [
+                ("language", next(iter(languages))), ("layer", next(iter(layers))),
+            ])
             connection.commit()
             if connection.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise ValueError("SQLite integrity check failed")

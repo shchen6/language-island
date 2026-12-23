@@ -324,6 +324,7 @@ struct ProfileView: View {
                     Button("恢复购买") { Task { await purchases.restorePurchases() } }
                 }
                 Section("设置") {
+                    NavigationLink("数据来源与版权") { ContentCreditsView() }
                     Label("离线优先", systemImage: "wifi.slash")
                     Label("无需注册账号", systemImage: "person.crop.circle.badge.checkmark")
                 }

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from build_pack import build_pack
+from check_native_release import check_database
 
 
 class ContentPackTests(unittest.TestCase):
@@ -54,6 +55,51 @@ class ContentPackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "audit is pending"):
             build_pack(self.input, self.write(self.row), {}, self.output, release=True)
         self.assertFalse(self.output.exists())
+
+    def release_manifest(self, digest, license_id="CC0-1.0"):
+        return {
+            "releaseGate": "APPROVED", "approvedPackInputs": [digest],
+            "approvedSources": {"fixture": {
+                "author": "Test author", "url": "https://example.org/source",
+                "version": "1", "license": license_id, "licenseId": license_id,
+                "licenseEvidence": "https://example.org/rights", "distribution": "standalone",
+                "sha256": "0" * 64, "commercialUseApproved": True, "rightsReview": "test-review",
+                "verifiedRights": dict(commercialUse=True, modification=True, offlineRedistribution=True),
+            }},
+        }
+
+    def test_special_review_licenses_cannot_be_published(self):
+        digest = self.write(self.row)
+        for license_id in ("CC-BY-SA-4.0", "ODbL-1.0", "GPL-3.0", "CC-BY-NC-4.0", "unknown"):
+            with self.subTest(license_id=license_id):
+                with self.assertRaisesRegex(ValueError, "excluded or needs separate review"):
+                    build_pack(self.input, digest, self.release_manifest(digest, license_id), self.output, True)
+
+    def test_reviewed_open_entry_with_complete_evidence_can_be_built(self):
+        digest = self.write({**self.row, "review_status": "reviewed", "review_ref": "review-1"})
+        build_pack(self.input, digest, self.release_manifest(digest), self.output, True)
+        with sqlite3.connect(self.output) as db:
+            self.assertEqual(db.execute("SELECT layer, review_ref FROM entries").fetchone(),
+                             ("open-base", "review-1"))
+
+    def test_independent_layer_requires_creation_and_rights_records(self):
+        digest = self.write({**self.row, "layer": "independent-lexicon",
+                             "review_status": "reviewed", "review_ref": "review-1"})
+        with self.assertRaisesRegex(ValueError, "creation record"):
+            build_pack(self.input, digest, self.release_manifest(digest), self.output, True)
+
+    def test_native_gate_rejects_renamed_draft_database(self):
+        digest = self.write(self.row)
+        build_pack(self.input, digest, {}, self.output)
+        disguised = self.output.with_suffix(".bin")
+        self.output.rename(disguised)
+        with self.assertRaisesRegex(ValueError, "Draft database"):
+            check_database(disguised, self.release_manifest(digest))
+
+    def test_pack_rejects_mixing_languages(self):
+        digest = self.write(self.row, {**self.row, "id": "other", "language": "ja"})
+        with self.assertRaisesRegex(ValueError, "one language"):
+            build_pack(self.input, digest, {}, self.output)
 
 
 if __name__ == "__main__":
